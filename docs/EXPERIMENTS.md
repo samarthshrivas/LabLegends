@@ -62,3 +62,4 @@ Every simulation added to the product must:
 - [x] Parameter controls show units, current value and allowed range; run and reset controls exist.
 - [x] Labelled observations, chart, run history and changed-variable comparison are implemented.
 - [x] 2D SVG is the default renderer; WebGL capability detection is present. Phaser/Three.js renderers are not implemented yet.
+- [ ] Optional 3D/VR renderer planned: Three.js + React Three Fiber + `@react-three/xr` behind capability checks, with WebXR headset controls later. It will render the same deterministic model outputs; 2D SVG remains the fallback.

@@ -48,20 +48,20 @@
 - [ ] Teacher assignment mutations.
 - [x] Completion and misconception analytics.
 - [x] CSV report export.
-- [ ] Role-based access and RLS tests (policies implemented; automated tests pending).
+- [ ] Role-based access and RLS tests (policies and session-aware route guards implemented; automated RLS tests pending).
 
-**Exit:** teacher can assign a mission and inspect only authorized class analytics. ⚠️ Demo analytics complete; assignment mutations, authorization/RLS still require backend work.
+**Exit:** teacher can assign a mission and inspect only authorized class analytics. ⚠️ Demo analytics complete; assignment mutations and automated RLS tests still require backend work.
 
 ## Phase 5 — Persistence, PWA and resilience
 - [x] Supabase project linked; initial schema, RLS, seed and generated TypeScript types added.
-- [ ] Supabase Auth screens and session-aware routing.
+- [x] Supabase Auth screens and session-aware routing (demo mode remains default; Supabase email templates and redirect URL allowlist still require configuration).
 - [x] RLS policies, column-level write grants and append-only XP ledger schema.
 - [ ] Server-side reward calculation and idempotent grant RPC.
 - [x] PWA manifest, icons and app-shell offline support (production service worker, strict public cache allowlist; browser install prompt not yet verified).
 - [x] Offline indicator and cached-content page.
 - [ ] Background sync/retry queue for authenticated actions.
 - [x] WebGL capability detection and 2D fallback status chip.
-- [ ] Runtime input validation with Zod or equivalent (currently only the demo login display name).
+- [ ] Runtime input validation with Zod or equivalent (demo login, Supabase env, auth mode and auth forms validated; mission definitions pending).
 
 **Exit:** deployed test environment with documented setup and security review checklist.
 
@@ -70,6 +70,7 @@
 - [x] Interactive hotspots and richer reduced-motion-aware animations in the experiment stage.
 - [ ] Accessibility audit and fixes.
 - [ ] Low-end device performance pass.
+- [ ] Optional 3D/VR renderer vertical slice (Three.js + React Three Fiber + @react-three/xr behind capability checks; WebXR headset controls later; 2D fallback remains default).
 - [ ] Content review by Physics, Chemistry and Biology subject experts.
 - [ ] Instrument pilot metrics and pre/post assessment workflow.
 - [ ] Privacy notice, consent and institutional review before real student use.
@@ -88,3 +89,14 @@ Update `STATUS.md` after each implementation session. Do not mark a phase comple
 - Supabase — linked project migrations applied; 3 missions and 5 badges seeded; anonymous reads of published catalog verified; advisors show only intentional authenticated `SECURITY DEFINER` helpers and unused-index info for the new schema.
 - Vercel — new project `lablegends-opencode` deployed to `https://lablegends-opencode.vercel.app` with the Next.js preset; production smoke checks returned HTTP 200 for all primary routes. Deployment Protection (Vercel Authentication) is enabled.
 - Documentation audit — all Markdown files reviewed; checkboxes reconciled with implemented code and status notes added to planning docs.
+
+## Verification record — 2026-11-28
+- `npm run lint` — clean.
+- `npm run typecheck` — clean.
+- `npm run test` — 10 files, 123 tests passed.
+- `npm run build` — successful; 17 routes generated.
+- Demo-mode production smoke test — HTTP 200 for `/`, `/login`, `/sign-up`, `/recover`, `/auth/auth-code-error`, `/student`, `/teacher`, `/missions`, `/tutorial`, `/offline`, `/manifest.webmanifest` and `/sw.js`.
+- Supabase-mode redirect smoke test — unauthenticated `/teacher` and `/student` returned 307 to `/login?next=…`; `/login` returned 200. Proxy lives at `src/proxy.ts` so Next.js discovers it in this `src/` project.
+- Supabase Auth — mode detection defaults to demo; `/login`, `/sign-up`, `/recover`, `/auth/confirm` and `/auth/auth-code-error` implemented; session-aware redirects use `getClaims()` with refreshed-cookie and no-store cache handling.
+- Role hardening — roles come from server-controlled `app_metadata`/profiles; user-editable role metadata is ignored, signup defaults to student, and students are redirected away from teacher routes.
+- Remaining — Supabase email templates and redirect URL allowlist must be configured; Auth/persistence cutover is incomplete; RLS automated tests, endpoint rate limiting and server-side reward grants are still pending.

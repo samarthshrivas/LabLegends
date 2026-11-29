@@ -110,14 +110,15 @@ This is the implemented Supabase/Postgres foundation, not a schema specified by 
 
 Use display names or pseudonyms in classroom views. Do not collect birth dates, home addresses, phone numbers or unnecessary sensitive information. Seeds contain catalog content only; no student or personal data is seeded.
 
-## Current status — 2026-11-27
+## Current status — 2026-11-28
 
 - [x] Postgres tables, enums, indexes and migration added.
 - [x] RLS policies and column-level write restrictions added.
 - [x] Published mission and badge catalog seeded.
 - [x] Generated TypeScript database types added.
-- [x] Supabase browser/server clients and Next.js `proxy.ts` session refresh added.
-- [ ] Auth screens and session-aware routing are not wired to Supabase yet.
+- [x] Supabase browser/server clients and Next.js `src/proxy.ts` session refresh added.
+- [x] Role provisioning hardened: the signup trigger reads server-controlled `app_metadata.role` and ignores user-editable role metadata.
+- [x] Auth screens (`/login`, `/sign-up`, `/recover`, `/auth/confirm`) and session-aware routing are implemented; demo mode remains the default.
 - [ ] Server actions/RPCs for attempt submission, deterministic evaluation and XP grants are not implemented yet.
 - [ ] Join-code hashing and a secure class-join RPC are not implemented yet.
 - [ ] The UI still persists demo state in `localStorage` under `lablegends.demo.v1`.

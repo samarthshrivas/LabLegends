@@ -10,32 +10,40 @@
 - First-timer tutorial added at `/tutorial`, with a one-time banner on student home, sidebar and landing-page entry points, and a small interactive Ohm's Law practice run.
 - Experiment stage is now interactive: clickable `+` hotspots adjust voltage, resistance, final volume, light and CO₂; richer CSS/SMIL animations include flowing charge, liquid waves/droplets, pulsing components and leaf motion, all respecting reduced-motion preferences.
 - WebGL capability detection added with an honest 2D fallback chip; 2D remains the default rendering path.
-- Zod is used for demo login display-name validation; mission definitions are typed but not runtime-validated yet.
-- Supabase foundation is implemented: initial Postgres schema, RLS policies, column-level write grants, seeded mission/badge catalog, generated TypeScript types, browser/server clients, root `proxy.ts` session refresh and env template. The UI still defaults to demo mode.
-- Verification run on 2026-11-27: `npm run lint` clean, `npm run typecheck` clean, `npm run test -- --run` 32/32 passing, `npm run build` successful with 16 routes, and all primary plus new routes returned HTTP 200 from the dev server. Supabase advisors report only intentional authenticated `SECURITY DEFINER` helpers and unused-index info for the new schema.
-- Deployed test environment: `https://lablegends-opencode.vercel.app` (new Vercel project, Next.js preset, Vercel Authentication enabled). Production smoke checks returned HTTP 200 for `/`, `/missions`, `/student`, `/tutorial`, `/offline`, `/manifest.webmanifest` and `/sw.js`.
+- Zod validates demo login display names, Supabase environment config, auth mode signals and auth form input; mission definitions are typed but not runtime-validated yet.
+- Supabase foundation is implemented: initial Postgres schema, RLS policies, column-level write grants, seeded mission/badge catalog, generated TypeScript types, browser/server clients, `src/proxy.ts` session refresh and env template.
+- Supabase Auth mode is implemented with demo-mode precedence. Demo remains the default when `NEXT_PUBLIC_DEMO_MODE` is not `false` or Supabase env is absent/invalid. Set `NEXT_PUBLIC_DEMO_MODE=true` to return to demo; there is no runtime auth-mode toggle.
+- Auth routes are implemented: `/login` (Supabase sign-in when configured), `/sign-up`, `/recover`, `/auth/confirm` (PKCE/token-hash confirmation) and `/auth/auth-code-error`.
+- `SessionProvider` shares browser-side session state across demo and Supabase modes. `src/proxy.ts` / `src/lib/supabase/proxy.ts` call `getClaims()`, copy refreshed auth cookies and set private no-store cache headers. Unauthenticated protected routes redirect to `/login`; authenticated users are redirected away from `/login` to their role workspace.
+- Authorization roles are read only from server-controlled `app_metadata` and the persisted `profiles` row. A hardening migration makes the signup trigger ignore user-editable `user_metadata.role`, and teacher routes redirect students to `/student`.
+- Demo sign-in/sign-out are unchanged; Supabase sign-out is wired through `SessionProvider`.
+- Verification run on 2026-11-28: `npm run lint` clean, `npm run typecheck` clean, `npm run test` 10 files / 123 tests passed, and `npm run build` successful with 17 routes.
+- Deployed test environment: `https://lablegends-opencode.vercel.app` (new Vercel project, Next.js preset, Vercel Authentication enabled). Demo-mode production smoke checks returned HTTP 200 for `/`, `/login`, `/sign-up`, `/recover`, `/auth/auth-code-error`, `/student`, `/teacher`, `/missions`, `/tutorial`, `/offline`, `/manifest.webmanifest` and `/sw.js`.
+- Supabase-mode redirect smoke test: unauthenticated `/teacher` and `/student` returned 307 to `/login?next=…`; `/login` returned 200. The proxy is at `src/proxy.ts` so Next.js discovers it in this `src/` project.
 
 ## Decisions
 - Browser-first PWA direction retained; 2D-first MVP with SVG apparatus and charts, no 3D dependency added yet. The service worker registers only in production builds to avoid stale caches during development.
 - Science models and evaluation remain deterministic, testable and separate from UI components.
 - Started with the Physics vertical slice, then added Chemistry and Biology missions using the same lab shell.
 - Biology photosynthesis model is explicitly labelled conceptual, uses relative units and is gated as `pending-subject-review`; it must not be used for assessed scoring until reviewed.
-- Synthetic demo data only; the Supabase/Postgres/RLS foundation is implemented, but Auth wiring, server-side scoring/reward grants and class-join RPCs remain future work.
+- Synthetic demo data only; Supabase schema/RLS and Auth screens are implemented, but persistence cutover, server-side scoring/reward grants, class-join RPCs, email template configuration and automated RLS tests remain future work.
 - Hints never reduce XP; retries are always allowed; no speed bonus exists anywhere in the reward logic.
-- Navigation is path-aware in the demo shell; Supabase RLS policies exist, but role-aware route guards and Auth wiring are not implemented yet.
+- Navigation is path-aware in the demo shell. In Supabase mode, `src/lib/auth/routes.ts` drives session-aware redirects for protected routes and role-aware post-sign-in landing pages.
 
 ## Known gaps
-- Supabase tables/RLS/seed exist, but Auth screens, server-side scoring, XP grants, class-join RPC and persistence cutover are not wired yet.
-- No runtime Zod validation for mission definitions or experiment submissions; only the demo login name is validated.
-- No route guards, teacher assignment mutations or mission unlock/gating yet.
+- Supabase tables/RLS/seed and Auth screens exist, but server-side scoring, XP grants, class-join RPC and persistence cutover are not wired yet.
+- Supabase email templates and the redirect URL allowlist must be configured in the Supabase dashboard before confirmation/recovery emails work outside local testing.
+- No runtime Zod validation for mission definitions or experiment submissions; demo login, Supabase env config and auth forms are validated.
+- Session-aware route guards exist in Supabase mode; teacher assignment mutations and mission unlock/gating are not implemented yet.
+- Automated RLS authorization tests, endpoint rate limiting and server-side reward grants are still pending.
 - No Playwright integration/E2E tests, formal accessibility audit, screen-reader pass or low-end device performance pass yet.
 - Biology model still pending subject review; no pilot metrics are instrumented and no learning-outcome claims are made.
 
 ## Open decisions
-- Supabase is the selected backend; confirm the first Auth/persistence cutover plan and class-join flow.
+- Supabase is the selected backend; Auth screens are in place, but confirm the persistence cutover plan, class-join flow and when to flip the default from demo mode.
 - Confirm exact target grade bands for the first pilot.
 - Obtain subject-expert review and references for each released simulation, especially the biology model.
-- Decide whether 3D is necessary for any MVP mission after testing the 2D experience.
+- 3D/VR is planned as an opt-in renderer, not a replacement for 2D: Three.js + React Three Fiber + `@react-three/xr` behind capability checks, with WebXR headset controls later. Start with an Ohm's Law vertical slice; deterministic domain models remain the source of truth.
 - Choose whether demo `localStorage` state should be migrated into authenticated accounts when backend work starts.
 
 ## Session log
@@ -54,3 +62,8 @@
 - Added the Supabase project foundation: initial schema/RLS migration, catalog seed, generated types, SSR clients/proxy, env template and config tests.
 - Applied migrations to the linked Supabase project; verified seeded catalog, anonymous published-catalog reads and advisor state.
 - Created a dedicated Vercel project `lablegends-opencode`, added public env vars only, set the Next.js framework preset after an initial `Other`-preset 404 deployment, redeployed successfully and smoke-tested production routes.
+- Added Supabase Auth mode detection with demo-mode precedence and session-aware routing in `src/proxy.ts` / `src/lib/supabase/proxy.ts` using `getClaims()`, refreshed-cookie handling and private no-store cache headers.
+- Added `/sign-up`, `/recover`, `/auth/confirm` and `/auth/auth-code-error`; `/login` now renders Supabase sign-in when configured and demo role selection otherwise.
+- Added `SessionProvider` for shared demo/Supabase session state and Supabase sign-out; demo sign-in/sign-out are unchanged.
+- Hardened role provisioning: roles now come from server-controlled `app_metadata`/profiles, the signup trigger ignores user-editable role metadata, and teacher routes redirect students to `/student`.
+- Verified 2026-11-28: lint and typecheck clean, 10 test files / 123 tests passed, build generated 17 routes; demo-mode production smoke checks returned HTTP 200 for all listed routes.

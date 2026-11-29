@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { ArrowRight, GraduationCap, House, ShieldCheck, Sparkles } from "lucide-react";
+import { AuthForm } from "@/components/auth/auth-form";
 import { BrandMark } from "@/components/layout/brand-mark";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
+import { useSession } from "@/lib/auth/session-provider";
 import { useDemoStore } from "@/lib/demo-store";
 import type { Role } from "@/types/domain";
 import { cn } from "@/lib/utils";
@@ -39,9 +41,12 @@ const ROLES: { id: Role; title: string; description: string; icon: typeof House 
 export default function LoginPage() {
   const router = useRouter();
   const { signIn } = useDemoStore();
+  const { mode } = useSession();
   const [role, setRole] = useState<Role>("student");
   const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  if (mode === "supabase") return <AuthForm variant="sign-in" />;
 
   const enter = (nextRole: Role, name: string) => {
     signIn(nextRole, name);

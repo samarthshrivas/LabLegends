@@ -23,6 +23,7 @@ import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { DemoBanner } from "@/components/layout/demo-banner";
 import { Progress } from "@/components/ui/progress";
 import { useDemoStore } from "@/lib/demo-store";
+import { useSession } from "@/lib/auth/session-provider";
 import { levelProgress } from "@/domain/rewards/rewards";
 import { cn } from "@/lib/utils";
 
@@ -93,9 +94,15 @@ function NavLinks({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => 
 }
 
 function ProfileCard() {
+  const { mode, profile, user } = useSession();
   const { state } = useDemoStore();
+  const isSupabase = mode === "supabase";
+  const displayName = isSupabase
+    ? profile?.displayName ?? user?.displayName ?? "Learner"
+    : state.student.displayName;
+  const role = isSupabase ? profile?.role ?? user?.role ?? "student" : state.role;
   const progress = levelProgress(state.student.xp);
-  const initials = state.student.displayName
+  const initials = displayName
     .split(" ")
     .map((part) => part[0])
     .slice(0, 2)
@@ -108,23 +115,29 @@ function ProfileCard() {
           {initials || "LL"}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium text-ink">{state.student.displayName}</p>
+          <p className="truncate text-sm font-medium text-ink">{displayName}</p>
           <p className="text-[0.6875rem] text-ink-faint">
-            Level {progress.level} · {state.student.xp.toLocaleString()} XP
+            {isSupabase
+              ? `${role === "teacher" ? "Teacher" : "Student"} account · signed in`
+              : `Level ${progress.level} · ${state.student.xp.toLocaleString()} XP`}
           </p>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full bg-gold-soft px-2 py-1 text-[0.625rem] font-semibold text-gold">
-          <Flame className="size-3" aria-hidden="true" />
-          {state.student.streak}
-        </span>
+        {isSupabase ? null : (
+          <span className="inline-flex items-center gap-1 rounded-full bg-gold-soft px-2 py-1 text-[0.625rem] font-semibold text-gold">
+            <Flame className="size-3" aria-hidden="true" />
+            {state.student.streak}
+          </span>
+        )}
       </div>
-      <Progress
-        value={progress.intoLevel}
-        max={progress.required}
-        label={`Progress to level ${progress.level + 1}`}
-        size="sm"
-        className="mt-3"
-      />
+      {isSupabase ? null : (
+        <Progress
+          value={progress.intoLevel}
+          max={progress.required}
+          label={`Progress to level ${progress.level + 1}`}
+          size="sm"
+          className="mt-3"
+        />
+      )}
     </div>
   );
 }
@@ -132,10 +145,16 @@ function ProfileCard() {
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { signOut } = useDemoStore();
+  const { mode, signOut: sessionSignOut } = useSession();
+  const { signOut: demoSignOut } = useDemoStore();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
   const isTeacher = pathname.startsWith("/teacher");
   const navItems = isTeacher ? TEACHER_NAV : STUDENT_NAV;
+  // The demo intentionally lets one synthetic user preview both workspaces.
+  // Authenticated accounts get one role; role changes are provisioned server-side.
+  const canSwitchWorkspace = mode === "demo";
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -150,9 +169,26 @@ export function AppShell({ children }: { children: ReactNode }) {
     };
   }, [menuOpen]);
 
-  const handleSignOut = () => {
-    signOut();
-    router.push("/login");
+  const handleSignOut = async () => {
+    if (signingOut) return;
+
+    if (mode === "demo") {
+      demoSignOut();
+      router.push("/login");
+      return;
+    }
+
+    setSigningOut(true);
+    setSignOutError(null);
+    const signedOut = await sessionSignOut();
+    setSigningOut(false);
+
+    if (signedOut) {
+      router.push("/login");
+      return;
+    }
+
+    setSignOutError("We couldn't sign you out. Please try again.");
   };
 
   const sidebarInner = (onNavigate?: () => void) => (
@@ -181,32 +217,34 @@ export function AppShell({ children }: { children: ReactNode }) {
           <NavLinks items={navItems} onNavigate={onNavigate} />
         </div>
 
-        <div>
-          <p className="mb-2 px-3 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-ink-faint">
-            Switch workspace
-          </p>
-          <Link
-            href={isTeacher ? "/student" : "/teacher"}
-            onClick={onNavigate}
-            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-ink-soft transition-colors hover:bg-panel-soft hover:text-ink"
-          >
-            <span className="grid size-8 place-items-center rounded-lg border border-line bg-panel-soft text-ink-faint">
-              {isTeacher ? (
-                <House className="size-4" aria-hidden="true" />
-              ) : (
-                <GraduationCap className="size-4" aria-hidden="true" />
-              )}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-medium leading-tight">
-                {isTeacher ? "Student view" : "Teacher view"}
+        {canSwitchWorkspace ? (
+          <div>
+            <p className="mb-2 px-3 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-ink-faint">
+              Switch workspace
+            </p>
+            <Link
+              href={isTeacher ? "/student" : "/teacher"}
+              onClick={onNavigate}
+              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-ink-soft transition-colors hover:bg-panel-soft hover:text-ink"
+            >
+              <span className="grid size-8 place-items-center rounded-lg border border-line bg-panel-soft text-ink-faint">
+                {isTeacher ? (
+                  <House className="size-4" aria-hidden="true" />
+                ) : (
+                  <GraduationCap className="size-4" aria-hidden="true" />
+                )}
               </span>
-              <span className="block text-[0.6875rem] text-ink-faint">
-                {isTeacher ? "Return to missions" : "Class analytics demo"}
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium leading-tight">
+                  {isTeacher ? "Student view" : "Teacher view"}
+                </span>
+                <span className="block text-[0.6875rem] text-ink-faint">
+                  {isTeacher ? "Return to missions" : "Class analytics demo"}
+                </span>
               </span>
-            </span>
-          </Link>
-        </div>
+            </Link>
+          </div>
+        ) : null}
       </div>
 
       <div className="space-y-2 border-t border-line pt-3">
@@ -217,11 +255,23 @@ export function AppShell({ children }: { children: ReactNode }) {
         <button
           type="button"
           onClick={handleSignOut}
-          className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-soft transition-colors hover:bg-panel-soft hover:text-ink"
+          disabled={signingOut}
+          aria-busy={signingOut}
+          className={cn(
+            "flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-soft transition-colors",
+            "hover:bg-panel-soft hover:text-ink",
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+            "disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent disabled:hover:text-ink-soft",
+          )}
         >
           <LogOut className="size-4" aria-hidden="true" />
-          Sign out
+          {signingOut ? "Signing out…" : "Sign out"}
         </button>
+        {signOutError ? (
+          <p role="alert" className="px-1 text-[0.6875rem] leading-snug text-negative">
+            {signOutError}
+          </p>
+        ) : null}
       </div>
     </div>
   );

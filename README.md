@@ -35,10 +35,11 @@ LabLegends is a browser-first, gamified virtual science laboratory where student
 - **Local demo persistence**
   - Attempts, XP and badges persist in `localStorage` under `lablegends.demo.v1`
   - No backend credentials, real accounts or personal student data are required for demo mode
-- **Supabase foundation**
+- **Supabase foundation and Auth**
   - Postgres schema, RLS policies, column-level write grants and seeded catalog in the linked project
-  - Generated TypeScript database types, browser/server clients and Next.js `proxy.ts` session refresh
-  - Demo mode remains the default; Auth and persistence cutover are pending
+  - Generated TypeScript database types, browser/server clients and Next.js `src/proxy.ts` session refresh
+  - Supabase Auth screens at `/login`, `/sign-up`, `/recover`, `/auth/confirm` and `/auth/auth-code-error`
+  - Session-aware redirects for protected routes; demo mode remains the default unless `NEXT_PUBLIC_DEMO_MODE=false` is set with valid Supabase env
 
 ## Current status
 
@@ -50,9 +51,10 @@ LabLegends is a browser-first, gamified virtual science laboratory where student
 | PWA manifest, icons, offline page and safe cache policy | Implemented |
 | First-timer tutorial and interactive 2D stage | Implemented |
 | Supabase Postgres schema, RLS and catalog seed | Implemented foundation |
-| Supabase Auth and session-aware routing | Not wired to the UI |
+| Supabase Auth and session-aware routing | Implemented; demo mode remains default |
+| Supabase email templates and redirect URL allowlist | Must be configured before production auth |
 | Server-authoritative scoring and immutable XP ledger | Append-only ledger schema and RLS added; grant RPC pending |
-| Runtime Zod validation for mission definitions | Not implemented; only demo login name is validated |
+| Runtime Zod validation for mission definitions | Not implemented; demo login, Supabase env and auth forms are validated |
 | Playwright E2E and formal accessibility audit | Not implemented |
 | Subject-expert review and pilot instrumentation | Not implemented |
 
@@ -103,6 +105,21 @@ npm run build
 npm start
 ```
 
+## Authentication modes
+
+Demo mode is the default and needs no environment variables. To exercise Supabase Auth locally:
+
+```bash
+# .env.local
+NEXT_PUBLIC_DEMO_MODE=false
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your_key
+```
+
+Then visit `/login`, `/sign-up` or `/recover`. Set `NEXT_PUBLIC_DEMO_MODE=true` (or remove the Supabase env) to return to demo mode; there is no runtime auth-mode toggle.
+
+Demo mode wins when `NEXT_PUBLIC_DEMO_MODE` is not `false` (including unset) or the Supabase variables are missing or invalid. Supabase confirmation and recovery emails require the project's email templates and redirect URL allowlist to be configured in the Supabase dashboard.
+
 ## Usage
 
 ### Available scripts
@@ -123,7 +140,11 @@ npm start
 | Route | Purpose |
 |---|---|
 | `/` | Landing page and demo entry |
-| `/login` | Demo role selection and display-name entry |
+| `/login` | Demo role selection, or Supabase sign-in when configured |
+| `/sign-up` | Supabase account creation (demo mode shows a notice) |
+| `/recover` | Supabase password reset request and password update |
+| `/auth/confirm` | PKCE/token-hash email confirmation endpoint |
+| `/auth/auth-code-error` | Recovery page for expired or invalid auth links |
 | `/tutorial` | First-timer guide and practice run |
 | `/student` | Student home |
 | `/missions` | Subject and mission catalogue |
@@ -141,8 +162,9 @@ npm start
 - **UI:** Next.js App Router, React 19, TypeScript and Tailwind CSS v4.
 - **Domain logic:** Pure functions in `src/domain/**` for experiment models, rubric evaluation and rewards. React components consume state; they do not own scientific calculations.
 - **Demo persistence:** `src/lib/demo-store.tsx` stores a typed demo shape in `localStorage`.
-- **Supabase foundation:** `supabase/migrations/` defines the Postgres schema/RLS; `src/lib/supabase/` contains generated types, browser/server clients and session-refresh helpers. The app still runs in demo mode by default.
-- **Validation:** Zod validates the demo login display name and Supabase environment config. Mission definitions are currently typed, not runtime-validated.
+- **Supabase foundation and Auth:** `supabase/migrations/` defines the Postgres schema/RLS; `src/lib/supabase/` contains generated types, browser/server clients and session-refresh helpers. `src/lib/auth/` holds pure mode/route rules, profile hydration and `SessionProvider`.
+- **Session-aware routing:** `src/proxy.ts` delegates to `src/lib/supabase/proxy.ts`, which verifies claims with `getClaims()`, refreshes cookies and redirects unauthenticated protected routes to `/login`.
+- **Validation:** Zod validates the demo login display name, Supabase environment config, auth mode signals and auth form input. Mission definitions are currently typed, not runtime-validated.
 - **Rendering:** Accessible SVG is the default 2D renderer. Phaser and Three.js are future options, not current dependencies.
 - **PWA:** `public/sw.js` caches only explicitly public shell/content paths. Private routes are excluded from shared caches.
 
@@ -152,7 +174,7 @@ src/
   components/          Layout, lab, mission, chart and PWA components
   data/                Mission catalogue and synthetic demo data
   domain/              Pure experiment, evaluation and reward modules
-  lib/                 Demo store, cache policy and capability helpers
+  lib/                 Demo store, auth, Supabase, cache policy and capability helpers
   types/               Shared domain types
 docs/                  Product, architecture, test and science notes
 public/                Icons and service worker
@@ -176,25 +198,26 @@ tests/unit/            Vitest unit tests
 
 ## Verification
 
-Last verified 2026-11-27:
+Last verified 2026-11-28:
 
 ```text
 npm run lint        clean
 npm run typecheck   clean
-npm run test        7 files, 32 tests passed
-npm run build       successful; 16 routes generated
+npm run test        10 files, 123 tests passed
+npm run build       successful; 17 routes generated
 ```
 
-Route smoke tests returned HTTP 200 for the main student, teacher, tutorial, offline, manifest and service-worker routes. Supabase migrations were applied to the linked project; the seeded catalog has 3 missions and 5 badges. A deployed test environment is available at `https://lablegends-opencode.vercel.app` with Vercel Authentication enabled; production smoke checks returned HTTP 200 for `/`, `/missions`, `/student`, `/tutorial`, `/offline`, `/manifest.webmanifest` and `/sw.js`. Browser install prompt, Playwright E2E, formal accessibility audit and low-end device performance pass are not yet verified.
+Demo-mode production smoke tests returned HTTP 200 for `/`, `/login`, `/sign-up`, `/recover`, `/auth/auth-code-error`, `/student`, `/teacher`, `/missions`, `/tutorial`, `/offline`, `/manifest.webmanifest` and `/sw.js`. A Supabase-mode redirect smoke test returned 307 from `/teacher` and `/student` to `/login?next=…`; `/login` returned 200. Supabase migrations were applied to the linked project; the seeded catalog has 3 missions and 5 badges. The deployed test environment is available at `https://lablegends-opencode.vercel.app` with Vercel Authentication enabled. Supabase email templates and the redirect URL allowlist still need configuration; the Auth/persistence cutover is not complete. Browser install prompt, Playwright E2E, formal accessibility audit and low-end device performance pass are not yet verified.
 
 ## Security and privacy
 
 - Demo users, classes and attempts are synthetic; no real student information is used.
 - No inventor personal or contact details are included in code, seeds or documentation.
 - Secrets are not placed in client code; `.env.example` contains placeholders only. Only the Supabase publishable key is intended for browser use.
-- Supabase RLS and column-level write grants are enabled on the implemented schema; Auth wiring and server-side reward grants are still pending.
-- Private routes are excluded from the service-worker cache.
-- Real student use would require completed Auth/authorization wiring, privacy notice, guardian/school consent and institutional review. This demo does not claim legal compliance.
+- Supabase RLS and column-level write grants are enabled on the implemented schema. Auth screens and session-aware routing are implemented, but Supabase email templates and the redirect URL allowlist must be configured, and server-side reward grants are still pending.
+- Authorization roles come from server-controlled `app_metadata` and persisted profiles; user-editable `user_metadata.role` is ignored and students are redirected away from teacher routes.
+- Private routes are excluded from the service-worker cache. Responses carrying refreshed auth cookies use private no-store cache headers.
+- Real student use would require a completed persistence/authorization cutover, automated RLS tests, rate limiting, privacy notice, guardian/school consent and institutional review. This demo does not claim legal compliance.
 
 ## Contributing
 
