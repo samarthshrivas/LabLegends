@@ -6,10 +6,10 @@ LabLegends is a browser-first, gamified virtual science laboratory where student
 
 ## Features
 
-- **Three playable missions**
-  - Physics: *The Satellite That Went Dark* — Ohm's Law (`I = V / R`)
-  - Chemistry: *The Mystery of the Concentration* — dilution (`C1V1 = C2V2`)
-  - Biology: *The Greenhouse Signal* — conceptual photosynthesis limiting factors, explicitly gated as `pending-subject-review`
+- **Twelve playable missions (4 Physics, 4 Chemistry, 4 Biology)**
+  - Physics: *The Satellite That Went Dark* (Ohm's Law), *The Runaway Track Trolley* (Newton's Second Law), *The Parabolic Beacon* (Projectile Motion), *The Misaligned Periscope* (Reflection of Light)
+  - Chemistry: *The Mystery of the Concentration* (Dilution), *The Equivalence Signal* (Acid-Base Titration), *The Sluggish Reactor* (Reaction Rate), *The Copper Plating Cell* (Electrolysis)
+  - Biology (`pending-subject-review`): *The Greenhouse Signal* (Photosynthesis), *The Wilting Leaf Cells* (Osmosis), *The Double Circulation Loop* (Heart & Blood Circulation), *The Mystery Pea Cross* (Mendelian Genetics)
 - **Reasoning-first learning loop**
   - Observe → Question → Hypothesize → Experiment → Analyze → Reward → Observe
   - Prediction and justification are captured before the decisive run
@@ -41,7 +41,7 @@ LabLegends is a browser-first, gamified virtual science laboratory where student
 | Area | Status |
 |---|---|
 | Playable student and teacher demo | Implemented |
-| Three deterministic experiment models | Implemented and unit-tested |
+| Twelve deterministic experiment models (4 per subject) | Implemented and unit-tested |
 | Rule-based rubric, XP and badges | Implemented in pure domain modules |
 | PWA manifest, icons, offline page and safe cache policy | Implemented |
 | First-timer tutorial and interactive 2D stage | Implemented |
@@ -170,16 +170,17 @@ tests/unit/            Vitest unit tests
 
 ## Verification
 
-Last verified 2026-11-27:
+Last verified 2026-11-30:
 
 ```text
 npm run lint        clean
 npm run typecheck   clean
-npm run test        6 files, 28 tests passed
+npm run test        16 files, 68 tests passed
+npm run verify      clean
 npm run build       successful; 16 routes generated
 ```
 
-Route smoke tests returned HTTP 200 for the main student, teacher, tutorial, offline, manifest and service-worker routes. Browser install prompt, Playwright E2E, formal accessibility audit and low-end device performance pass are not yet verified.
+Route smoke tests returned HTTP 200 for the main student, teacher, tutorial, offline, manifest and all 12 `/missions/<id>` and `/lab/<id>` routes (34 routes total). Browser install prompt, Playwright E2E, formal accessibility audit and low-end device performance pass are not yet verified.
 
 ## Security and privacy
 

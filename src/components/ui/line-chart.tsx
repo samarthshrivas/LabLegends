@@ -14,6 +14,7 @@ export interface LineChartProps {
   unitY?: string;
   tone?: "primary" | "accent" | "physics" | "chemistry" | "biology";
   highlight?: ChartPoint;
+  markers?: ChartPoint[];
   height?: number;
   formatX?: (value: number) => string;
   formatY?: (value: number) => string;
@@ -53,6 +54,7 @@ export function LineChart({
   unitY,
   tone = "primary",
   highlight,
+  markers,
   height,
   formatX = defaultFormat,
   formatY = defaultFormat,
@@ -146,6 +148,21 @@ export function LineChart({
           strokeLinecap="round"
           strokeLinejoin="round"
         />
+
+        {markers
+          ?.filter((marker) => Number.isFinite(marker.x) && Number.isFinite(marker.y))
+          .map((marker, idx) => (
+            <circle
+              key={`marker-${idx}`}
+              cx={scaleX(marker.x)}
+              cy={scaleY(marker.y)}
+              r={4}
+              fill="var(--gold)"
+              fillOpacity={0.85}
+              stroke="var(--canvas-deep)"
+              strokeWidth={1.5}
+            />
+          ))}
 
         {highlightPoint ? (
           <g>

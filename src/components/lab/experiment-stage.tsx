@@ -3,12 +3,40 @@
 import type { ReactNode } from "react";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 import { clamp, formatValue } from "@/lib/utils";
-import type { ParameterSpec } from "@/types/domain";
+import type { ExperimentRun, ParameterSpec } from "@/types/domain";
+import { OHMS_LAW_MODEL_ID } from "@/domain/experiments/physics/ohms-law";
+import { NEWTONS_SECOND_LAW_MODEL_ID } from "@/domain/experiments/physics/newtons-second-law";
+import { PROJECTILE_MOTION_MODEL_ID } from "@/domain/experiments/physics/projectile-motion";
+import { REFLECTION_MODEL_ID } from "@/domain/experiments/physics/reflection-of-light";
+import { DILUTION_MODEL_ID } from "@/domain/experiments/chemistry/dilution";
+import { TITRATION_MODEL_ID } from "@/domain/experiments/chemistry/acid-base-titration";
+import { REACTION_RATE_MODEL_ID } from "@/domain/experiments/chemistry/reaction-rate";
+import { ELECTROLYSIS_MODEL_ID } from "@/domain/experiments/chemistry/electrolysis";
+import { PHOTOSYNTHESIS_MODEL_ID } from "@/domain/experiments/biology/photosynthesis";
+import { OSMOSIS_MODEL_ID } from "@/domain/experiments/biology/osmosis";
+import { HEART_CIRCULATION_MODEL_ID } from "@/domain/experiments/biology/heart-circulation";
+import { GENETICS_MODEL_ID } from "@/domain/experiments/biology/mendelian-genetics";
+import {
+  NewtonsLawStage,
+  ProjectileMotionStage,
+  ReflectionStage,
+} from "./stages/physics-stages";
+import {
+  ElectrolysisStage,
+  ReactionRateStage,
+  TitrationStage,
+} from "./stages/chemistry-stages";
+import {
+  GeneticsStage,
+  HeartCirculationStage,
+  OsmosisStage,
+} from "./stages/biology-stages";
 
 interface StageProps {
   parameters: Record<string, number>;
   observations: { id: string; value: number | string; unit?: string }[];
   specs?: ParameterSpec[];
+  runs?: ExperimentRun[];
   onParameterChange?: (id: string, value: number) => void;
 }
 
@@ -367,9 +395,37 @@ function BiologyStage({ parameters, observations, specs = [], onParameterChange 
 
 export function ExperimentStage({
   subject,
+  modelId,
   ...props
-}: StageProps & { subject: "physics" | "chemistry" | "biology" }) {
-  if (subject === "physics") return <PhysicsStage {...props} />;
-  if (subject === "chemistry") return <ChemistryStage {...props} />;
-  return <BiologyStage {...props} />;
+}: StageProps & { subject: "physics" | "chemistry" | "biology"; modelId?: string }) {
+  switch (modelId) {
+    case OHMS_LAW_MODEL_ID:
+      return <PhysicsStage {...props} />;
+    case NEWTONS_SECOND_LAW_MODEL_ID:
+      return <NewtonsLawStage {...props} />;
+    case PROJECTILE_MOTION_MODEL_ID:
+      return <ProjectileMotionStage {...props} />;
+    case REFLECTION_MODEL_ID:
+      return <ReflectionStage {...props} />;
+    case DILUTION_MODEL_ID:
+      return <ChemistryStage {...props} />;
+    case TITRATION_MODEL_ID:
+      return <TitrationStage {...props} />;
+    case REACTION_RATE_MODEL_ID:
+      return <ReactionRateStage {...props} />;
+    case ELECTROLYSIS_MODEL_ID:
+      return <ElectrolysisStage {...props} />;
+    case PHOTOSYNTHESIS_MODEL_ID:
+      return <BiologyStage {...props} />;
+    case OSMOSIS_MODEL_ID:
+      return <OsmosisStage {...props} />;
+    case HEART_CIRCULATION_MODEL_ID:
+      return <HeartCirculationStage {...props} />;
+    case GENETICS_MODEL_ID:
+      return <GeneticsStage {...props} />;
+    default:
+      if (subject === "physics") return <PhysicsStage {...props} />;
+      if (subject === "chemistry") return <ChemistryStage {...props} />;
+      return <BiologyStage {...props} />;
+  }
 }
