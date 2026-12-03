@@ -54,16 +54,15 @@ export function MissionBriefing({ mission }: { mission: Mission }) {
         }
       />
 
-      <section className="panel relative overflow-hidden p-5 sm:p-7">
-        <div className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-primary/10 blur-3xl" />
-        <div className="relative flex flex-wrap items-start gap-5">
+      <section className="panel p-5 sm:p-6">
+        <div className="flex flex-wrap items-start gap-5">
           <SubjectIcon subject={mission.subject} size="lg" />
           <div className="min-w-0 flex-1 space-y-4">
             <div>
               <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-ink-faint">
                 The briefing
               </p>
-              <div className="mt-3 max-w-3xl space-y-3">
+              <div className="mt-2.5 max-w-3xl space-y-2.5">
                 {mission.briefing.map((paragraph) => (
                   <p key={paragraph} className="text-sm leading-relaxed text-ink-soft sm:text-[0.9375rem]">
                     {paragraph}
@@ -72,12 +71,12 @@ export function MissionBriefing({ mission }: { mission: Mission }) {
               </div>
             </div>
 
-            <div className="rounded-xl border border-primary/25 bg-primary-soft/40 p-4">
+            <div className="rounded-lg border border-primary/25 bg-primary-soft/50 p-4">
               <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-primary">
                 <Target className="size-3.5" aria-hidden="true" />
                 Your objective
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-ink">{mission.objective}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink">{mission.objective}</p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -95,7 +94,7 @@ export function MissionBriefing({ mission }: { mission: Mission }) {
       </section>
 
       {mission.reviewStatus === "pending-subject-review" ? (
-        <div className="flex flex-wrap items-start gap-3 rounded-2xl border border-gold/30 bg-gold-soft/40 p-4">
+        <div className="flex flex-wrap items-start gap-3 rounded-xl border border-gold/30 bg-gold-soft/50 p-4">
           <Octagon className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
           <div>
             <p className="text-sm font-medium text-ink">Conceptual model — pending subject review</p>

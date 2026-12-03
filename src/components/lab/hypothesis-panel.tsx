@@ -57,9 +57,9 @@ export function HypothesisPanel({
         />
 
         <div
-          className={`flex items-start gap-2.5 rounded-xl border p-3.5 text-xs leading-relaxed ${
+          className={`flex items-start gap-2.5 rounded-lg border p-3 text-xs leading-relaxed ${
             ready
-              ? "border-positive/30 bg-positive-soft/50 text-ink-soft"
+              ? "border-positive/30 bg-positive-soft/60 text-ink-soft"
               : "border-line bg-panel-soft text-ink-faint"
           }`}
           aria-live="polite"

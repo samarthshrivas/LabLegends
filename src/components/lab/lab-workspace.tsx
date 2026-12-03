@@ -5,8 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
+  ArrowRight,
+  BarChart3,
   CircleCheck,
   FlaskConical,
+  HelpCircle,
+  History,
+  ListChecks,
   Play,
   RotateCcw,
   Send,
@@ -16,6 +21,12 @@ import {
 import { ExperimentStage } from "@/components/lab/experiment-stage";
 import { HintPanel } from "@/components/lab/hint-panel";
 import { HypothesisPanel } from "@/components/lab/hypothesis-panel";
+import {
+  LAB_TOUR_STEPS,
+  LabTour,
+  setLabTourDismissed,
+  useLabTourDismissed,
+} from "@/components/lab/lab-tour";
 import { ModelChart } from "@/components/lab/model-chart";
 import { ObservationPanel } from "@/components/lab/observation-panel";
 import { RenderCapabilityChip } from "@/components/lab/render-capability-chip";
@@ -123,6 +134,9 @@ const OUTPUT_META: Record<string, { key: string; label: string; unit: string; pa
   },
 };
 
+type AnalysisTab = "observations" | "chart" | "history";
+type MobileSection = "notebook" | "stage" | "analysis";
+
 export function LabWorkspace({ mission }: { mission: Mission }) {
   const router = useRouter();
   const { state, startAttempt, patchAttempt, addRun, revealHint, completeAttempt } = useDemoStore();
@@ -130,6 +144,31 @@ export function LabWorkspace({ mission }: { mission: Mission }) {
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
   const [runError, setRunError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [analysisTab, setAnalysisTab] = useState<AnalysisTab>("observations");
+  const [mobileSection, setMobileSection] = useState<MobileSection | null>(null);
+  const tourDismissed = useLabTourDismissed();
+  const [tourManualOpen, setTourManualOpen] = useState(false);
+  const [tourStep, setTourStep] = useState(0);
+
+  const tourOpen = tourManualOpen || !tourDismissed;
+
+  const handleOpenTour = () => {
+    setTourStep(0);
+    setMobileSection(LAB_TOUR_STEPS[0].mobileSection);
+    setTourManualOpen(true);
+  };
+
+  const handleSkipTour = () => {
+    setTourManualOpen(false);
+    setLabTourDismissed(true);
+    setTourStep(0);
+  };
+
+  const handleTourStepChange = (nextIndex: number) => {
+    const clamped = Math.max(0, Math.min(LAB_TOUR_STEPS.length - 1, nextIndex));
+    setTourStep(clamped);
+    setMobileSection(LAB_TOUR_STEPS[clamped].mobileSection);
+  };
 
   const attempt = state.attempts.find(
     (item) => item.missionId === mission.id && item.status !== "completed",
@@ -152,6 +191,9 @@ export function LabWorkspace({ mission }: { mission: Mission }) {
   const conclusionReady = conclusion.trim().length >= 10;
   const locked = runs.length > 0;
   const step = runs.length === 0 ? 0 : conclusionReady ? 2 : 1;
+
+  const activeMobileSection: MobileSection =
+    mobileSection ?? (!hypothesisReady && runs.length === 0 ? "notebook" : "stage");
 
   /** Creates the attempt on the first interaction, so no setState-in-effect is needed. */
   const ensureAttempt = (): Attempt => attempt ?? startAttempt(mission.id);
@@ -182,6 +224,7 @@ export function LabWorkspace({ mission }: { mission: Mission }) {
     setSelectedRunId(run.id);
     setParameterOverride(null);
     setRunError(null);
+    setAnalysisTab("observations");
   };
 
   const handleSubmit = () => {
@@ -204,8 +247,9 @@ export function LabWorkspace({ mission }: { mission: Mission }) {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="space-y-5">
+      {/* Compact Mission Header + Single-Line Stepper */}
+      <div className="flex flex-col gap-3 border-b border-line pb-4 xl:flex-row xl:items-end xl:justify-between">
         <div className="space-y-2">
           <Link
             href={`/missions/${mission.id}`}
@@ -214,7 +258,7 @@ export function LabWorkspace({ mission }: { mission: Mission }) {
             <ArrowLeft className="size-3.5" aria-hidden="true" />
             Mission briefing
           </Link>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <Chip tone={mission.subject}>{mission.subject}</Chip>
             <Chip tone="neutral">{mission.codename}</Chip>
             <Chip tone="positive">
@@ -223,168 +267,273 @@ export function LabWorkspace({ mission }: { mission: Mission }) {
             </Chip>
             <RenderCapabilityChip />
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{mission.title}</h1>
+          <h1 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">{mission.title}</h1>
         </div>
-        <ol className="flex items-center gap-1.5" aria-label="Investigation progress">
-          {["Hypothesis", "Experiment", "Conclusion"].map((label, index) => (
-            <li key={label} className="flex items-center gap-1.5">
-              <span
-                className={cn(
-                  "numeric inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.6875rem] font-medium",
-                  index === step
-                    ? "border-primary/50 bg-primary-soft text-primary"
-                    : index < step
-                      ? "border-positive/40 bg-positive-soft/50 text-positive"
-                      : "border-line bg-panel-soft text-ink-faint",
-                )}
-                aria-current={index === step ? "step" : undefined}
-              >
-                {index < step ? <CircleCheck className="size-3" aria-hidden="true" /> : null}
-                {index + 1}. {label}
-              </span>
-              {index < 2 ? <span className="h-px w-3 bg-line" aria-hidden="true" /> : null}
-            </li>
-          ))}
-        </ol>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <ol className="flex items-center gap-1.5 overflow-x-auto pb-0.5" aria-label="Investigation progress">
+            {["Hypothesis", "Experiment", "Conclusion"].map((label, index) => (
+              <li key={label} className="flex shrink-0 items-center gap-1.5">
+                <span
+                  className={cn(
+                    "numeric inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2.5 py-1 text-[0.6875rem] font-medium",
+                    index === step
+                      ? "border-primary/45 bg-primary-soft text-primary"
+                      : index < step
+                        ? "border-positive/35 bg-positive-soft text-positive"
+                        : "border-line bg-panel-soft text-ink-faint",
+                  )}
+                  aria-current={index === step ? "step" : undefined}
+                >
+                  {index < step ? <CircleCheck className="size-3" aria-hidden="true" /> : null}
+                  {index + 1}. {label}
+                </span>
+                {index < 2 ? <span className="h-px w-2.5 bg-line" aria-hidden="true" /> : null}
+              </li>
+            ))}
+          </ol>
+
+          <button
+            type="button"
+            onClick={handleOpenTour}
+            className={buttonStyles("outline", "sm", "whitespace-nowrap")}
+          >
+            <HelpCircle className="size-3.5 text-primary" aria-hidden="true" />
+            Feature tour
+          </button>
+        </div>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(320px,1fr)]">
-        <div className="space-y-5">
-          <Panel className="overflow-hidden p-4 sm:p-5">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <PanelHeader
-                eyebrow="Virtual apparatus"
-                title="Experiment stage"
-                description="Change the controls, then run the model. Nothing here uses real equipment."
-              />
-              <Chip tone="neutral">model v{model.version}</Chip>
-            </div>
-            <div className="rounded-2xl border border-line bg-panel-soft/60 p-2">
-              <ExperimentStage
-                subject={mission.subject}
-                modelId={mission.experimentModelId}
-                parameters={parameters}
-                observations={selectedRun?.observations ?? []}
-                specs={mission.parameters}
-                runs={runs}
-                onParameterChange={(id, value) =>
-                  setParameterOverride((current) => ({ ...(current ?? parameters), [id]: value }))
-                }
-              />
-            </div>
-          </Panel>
+      {/* Mobile Segmented Switcher (keeps Step 1 Hypothesis immediately reachable at 390px) */}
+      <div
+        className="grid grid-cols-3 gap-1 rounded-lg border border-line bg-panel-soft p-1 lg:hidden"
+        role="tablist"
+        aria-label="Lab workspace sections"
+      >
+        {[
+          { id: "notebook" as const, label: "Notebook" },
+          { id: "stage" as const, label: "Apparatus" },
+          { id: "analysis" as const, label: `Data (${runs.length})` },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={activeMobileSection === tab.id}
+            onClick={() => setMobileSection(tab.id)}
+            className={cn(
+              "rounded-md px-2 py-1.5 text-xs font-medium transition-colors",
+              activeMobileSection === tab.id
+                ? "bg-panel text-ink shadow-sm ring-1 ring-inset ring-line-strong"
+                : "text-ink-faint hover:text-ink-soft",
+            )}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
-          <Panel className="p-5 sm:p-6">
-            <PanelHeader
-              eyebrow="Controls"
-              title="Set up your run"
-              description="Change one variable at a time to create a fair test."
-            />
-            <div className="mt-5 grid gap-5 sm:grid-cols-2">
-              {mission.parameters.map((spec) => (
-                <SliderField
-                  key={spec.id}
-                  spec={spec}
-                  value={parameters[spec.id] ?? spec.defaultValue}
-                  onChange={(value) =>
-                    setParameterOverride((current) => ({ ...(current ?? parameters), [spec.id]: value }))
+      {/* Split Workbench Grid */}
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.52fr)_minmax(340px,1fr)]">
+        {/* Left Primary Column: Stage + Controls + Tabbed Analysis Deck */}
+        <div className="min-w-0 space-y-5">
+          <div className={cn("space-y-4", activeMobileSection !== "stage" && "hidden lg:block")}>
+            <div data-tour="stage">
+              <Panel className="overflow-hidden p-4 sm:p-5">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <PanelHeader
+                    eyebrow="Virtual apparatus"
+                    title="Experiment stage"
+                    description="Adjust controls directly or below, then run the deterministic model."
+                  />
+                  <Chip tone="neutral">v{model.version}</Chip>
+                </div>
+                <ExperimentStage
+                  subject={mission.subject}
+                  modelId={mission.experimentModelId}
+                  parameters={parameters}
+                  observations={selectedRun?.observations ?? []}
+                  specs={mission.parameters}
+                  runs={runs}
+                  onParameterChange={(id, value) =>
+                    setParameterOverride((current) => ({ ...(current ?? parameters), [id]: value }))
                   }
                 />
-              ))}
+              </Panel>
             </div>
 
-            {runError ? (
-              <p role="alert" className="mt-4 rounded-xl border border-negative/30 bg-negative-soft/50 p-3 text-xs text-negative">
-                {runError}
-              </p>
-            ) : null}
-
-            <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-4">
-              <Button onClick={handleRun} disabled={!hypothesisReady} size="md">
-                <Play className="size-4" aria-hidden="true" />
-                Run experiment
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setParameterOverride(defaultParameters(mission));
-                  setRunError(null);
-                }}
-              >
-                <RotateCcw className="size-3.5" aria-hidden="true" />
-                Reset controls
-              </Button>
-              {!hypothesisReady ? (
-                <span className="text-xs text-ink-faint">Complete your hypothesis first.</span>
-              ) : (
-                <span className="text-xs text-positive">Hypothesis ready — run the model.</span>
-              )}
-            </div>
-          </Panel>
-
-          <Panel className="p-5 sm:p-6">
-            <PanelHeader
-              eyebrow="Observations"
-              title={selectedRun ? `Run #${selectedRun.runNumber} readings` : "No readings yet"}
-              description="Values come from the deterministic model, not from a live sensor."
-            />
-            <div className="mt-4">
-              <ObservationPanel
-                observations={selectedRun?.observations ?? []}
-                warnings={selectedRun?.warnings ?? []}
-                explanation={explanation}
+            <div data-tour="controls">
+              <Panel className="p-4 sm:p-5">
+              <PanelHeader
+                eyebrow="Step 2 · Controls"
+                title="Set up your run"
+                description="Change one variable at a time while holding others constant for a fair test."
               />
-            </div>
-          </Panel>
+              <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
+                {mission.parameters.map((spec) => (
+                  <SliderField
+                    key={spec.id}
+                    spec={spec}
+                    value={parameters[spec.id] ?? spec.defaultValue}
+                    onChange={(value) =>
+                      setParameterOverride((current) => ({ ...(current ?? parameters), [spec.id]: value }))
+                    }
+                  />
+                ))}
+              </div>
 
-          <Panel className="p-5 sm:p-6">
-            <PanelHeader
-              eyebrow="Model behaviour"
-              title="How the model responds"
-              description="The highlighted point marks your current settings."
-            />
-            <div className="mt-4">
-              <ModelChart
-                subject={mission.subject}
-                modelId={mission.experimentModelId}
-                parameters={parameters}
-                runs={runs}
-              />
-            </div>
-          </Panel>
+              {runError ? (
+                <p role="alert" className="mt-3 rounded-lg border border-negative/30 bg-negative-soft p-3 text-xs text-negative">
+                  {runError}
+                </p>
+              ) : null}
 
-          <Panel className="p-5 sm:p-6">
-            <PanelHeader
-              eyebrow="Run log"
-              title="Your experiment history"
-              description="Select a row to inspect its observations above."
-            />
-            <div className="mt-4">
-              <RunHistory
-                runs={runs}
-                selectedRunId={selectedRun?.id ?? null}
-                onSelect={setSelectedRunId}
-                parameterKeys={output.parameters}
-                outputKey={output.key}
-                outputLabel={output.label}
-                outputUnit={output.unit}
-              />
+              <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-line pt-4">
+                <Button onClick={handleRun} disabled={!hypothesisReady} size="md">
+                  <Play className="size-4" aria-hidden="true" />
+                  Run experiment
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setParameterOverride(defaultParameters(mission));
+                    setRunError(null);
+                  }}
+                >
+                  <RotateCcw className="size-3.5" aria-hidden="true" />
+                  Reset controls
+                </Button>
+                {!hypothesisReady ? (
+                  <button
+                    type="button"
+                    onClick={() => setMobileSection("notebook")}
+                    className="text-xs text-ink-faint underline-offset-2 hover:text-primary hover:underline lg:cursor-default lg:no-underline lg:hover:text-ink-faint"
+                  >
+                    Complete your hypothesis first.
+                  </button>
+                ) : (
+                  <span className="text-xs text-positive">Hypothesis ready — run the model.</span>
+                )}
+              </div>
+              </Panel>
             </div>
-          </Panel>
+          </div>
+
+          {/* Tabbed Analysis Deck (Observations | Model Curve | Run Log) */}
+          <div data-tour="analysis" className={cn(activeMobileSection !== "analysis" && "hidden lg:block")}>
+            <Panel className="p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3.5">
+                <div>
+                  <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink-faint">
+                    Evidence & Analysis
+                  </p>
+                  <h2 className="mt-0.5 text-base font-semibold text-ink">
+                    {analysisTab === "observations"
+                      ? selectedRun
+                        ? `Run #${selectedRun.runNumber} readings`
+                        : "Observations"
+                      : analysisTab === "chart"
+                        ? "Model response curve"
+                        : `Experiment run log (${runs.length})`}
+                  </h2>
+                </div>
+
+                <div
+                  className="inline-flex rounded-lg border border-line bg-panel-soft p-0.5"
+                  role="tablist"
+                  aria-label="Analysis views"
+                >
+                  {[
+                    { id: "observations" as const, label: "Readings", icon: ListChecks },
+                    { id: "chart" as const, label: "Curve", icon: BarChart3 },
+                    { id: "history" as const, label: `Log (${runs.length})`, icon: History },
+                  ].map((tab) => {
+                    const Icon = tab.icon;
+                    const active = analysisTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setAnalysisTab(tab.id)}
+                        className={cn(
+                          "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                          active
+                            ? "bg-panel text-ink ring-1 ring-inset ring-line-strong"
+                            : "text-ink-faint hover:text-ink-soft",
+                        )}
+                      >
+                        <Icon className="size-3.5" aria-hidden="true" />
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="mt-4">
+                {analysisTab === "observations" ? (
+                  <ObservationPanel
+                    observations={selectedRun?.observations ?? []}
+                    warnings={selectedRun?.warnings ?? []}
+                    explanation={explanation}
+                  />
+                ) : null}
+
+                {analysisTab === "chart" ? (
+                  <ModelChart
+                    subject={mission.subject}
+                    modelId={mission.experimentModelId}
+                    parameters={parameters}
+                    runs={runs}
+                  />
+                ) : null}
+
+                {analysisTab === "history" ? (
+                  <RunHistory
+                    runs={runs}
+                    selectedRunId={selectedRun?.id ?? null}
+                    onSelect={(id) => {
+                      setSelectedRunId(id);
+                      setAnalysisTab("observations");
+                    }}
+                    parameterKeys={output.parameters}
+                    outputKey={output.key}
+                    outputLabel={output.label}
+                    outputUnit={output.unit}
+                  />
+                ) : null}
+              </div>
+            </Panel>
+          </div>
         </div>
 
-        <div className="space-y-5">
-          <HypothesisPanel
-            mission={mission}
-            prediction={prediction}
-            justification={justification}
-            onPredictionChange={(value) => updateField("prediction", value)}
-            onJustificationChange={(value) => updateField("justification", value)}
-            locked={locked}
-          />
+        {/* Right Notebook Rail: Step 1 Hypothesis + Step 3 Conclusion + Hints + Model Note */}
+        <div className={cn("min-w-0 space-y-4", activeMobileSection !== "notebook" && "hidden lg:block")}>
+          <div data-tour="hypothesis">
+            <HypothesisPanel
+              mission={mission}
+              prediction={prediction}
+              justification={justification}
+              onPredictionChange={(value) => updateField("prediction", value)}
+              onJustificationChange={(value) => updateField("justification", value)}
+              locked={locked}
+            />
+          </div>
 
-          <Panel className="p-5 sm:p-6">
+          {hypothesisReady && runs.length === 0 ? (
+            <div className="lg:hidden">
+              <Button onClick={() => setMobileSection("stage")} className="w-full" size="md">
+                Proceed to Apparatus & Controls
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Button>
+            </div>
+          ) : null}
+
+          <div data-tour="conclusion">
+            <Panel className="p-5 sm:p-6">
             <PanelHeader
               eyebrow="Step 3 · Conclusion"
               title="Make sense of the evidence"
@@ -395,7 +544,7 @@ export function LabWorkspace({ mission }: { mission: Mission }) {
                 label="My conclusion"
                 value={conclusion}
                 onChange={(value) => updateField("conclusion", value)}
-                rows={5}
+                rows={4}
                 maxLength={700}
                 placeholder="The evidence shows … because … This supports / changes my prediction because …"
                 hint="Cite at least one recorded value and say whether your prediction was supported."
@@ -411,27 +560,37 @@ export function LabWorkspace({ mission }: { mission: Mission }) {
                 Feedback is rule-based and immediate. Retries are always allowed and never cost XP.
               </p>
             </div>
-          </Panel>
+            </Panel>
+          </div>
 
-          <HintPanel
-            hints={mission.hints}
-            revealedIds={attempt?.revealedHintIds ?? []}
-            onReveal={(hintId) => revealHint(ensureAttempt().id, hintId)}
-          />
+          <div data-tour="hints">
+            <HintPanel
+              hints={mission.hints}
+              revealedIds={attempt?.revealedHintIds ?? []}
+              onReveal={(hintId) => revealHint(ensureAttempt().id, hintId)}
+            />
+          </div>
 
-          <div className="rounded-2xl border border-line bg-panel-soft/50 p-4">
+          <div className="rounded-xl border border-line bg-panel-soft p-4">
             <p className="flex items-center gap-2 text-xs font-semibold text-ink">
               <FlaskConical className="size-3.5 text-primary" aria-hidden="true" />
               Model note
             </p>
-            <p className="mt-2 text-xs leading-relaxed text-ink-faint">{mission.limitations}</p>
-            <Link href={`/missions/${mission.id}`} className={buttonStyles("ghost", "sm", "mt-2 -ml-3.5")}>
+            <p className="mt-1.5 text-xs leading-relaxed text-ink-faint">{mission.limitations}</p>
+            <Link href={`/missions/${mission.id}`} className={buttonStyles("ghost", "sm", "mt-2 -ml-3")}>
               <Sparkles className="size-3.5" aria-hidden="true" />
               Full assumptions & sources
             </Link>
           </div>
         </div>
       </div>
+
+      <LabTour
+        open={tourOpen}
+        stepIndex={tourStep}
+        onStepChange={handleTourStepChange}
+        onSkip={handleSkipTour}
+      />
     </div>
   );
 }

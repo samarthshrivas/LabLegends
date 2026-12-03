@@ -36,8 +36,8 @@ type FieldErrors = Record<string, string>;
 const OFFLINE_MESSAGE = "You appear to be offline. Reconnect and try again.";
 
 const FIELD_BASE =
-  "w-full rounded-xl border border-line bg-panel-soft px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint/70 " +
-  "transition-colors duration-200 focus:border-primary focus:outline-none focus-visible:outline-none disabled:opacity-50";
+  "w-full rounded-lg border border-line bg-panel-soft px-3 py-2 text-sm text-ink placeholder:text-ink-faint/70 " +
+  "transition-colors duration-150 focus:border-primary focus:outline-none focus-visible:outline-none disabled:opacity-50";
 
 const emailSchema = z
   .string()
@@ -256,28 +256,27 @@ interface AuthShellProps {
 export function AuthShell({ eyebrow, title, description, children }: AuthShellProps) {
   return (
     <div className="grid min-h-screen lg:grid-cols-[1fr_0.9fr]">
-      <div className="relative flex flex-col">
-        <div className="pointer-events-none absolute inset-0 starfield opacity-40" aria-hidden="true" />
-        <header className="relative container-page flex h-16 items-center justify-between">
+      <div className="flex flex-col">
+        <header className="container-page flex h-14 items-center justify-between">
           <BrandMark />
           <ThemeToggle />
         </header>
 
-        <main className="relative flex flex-1 items-center justify-center px-5 py-10 sm:px-8">
-          <div className="w-full max-w-md space-y-7">
-            <div className="space-y-2">
-              <p className="flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-primary">
+        <main className="flex flex-1 items-center justify-center px-5 py-6 sm:px-8">
+          <div className="w-full max-w-md space-y-5">
+            <div className="space-y-1.5">
+              <p className="flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-primary">
                 <Sparkles className="size-3.5" aria-hidden="true" />
                 {eyebrow}
               </p>
-              <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{title}</h1>
+              <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{title}</h1>
               <p className="text-sm leading-relaxed text-ink-soft">{description}</p>
             </div>
             {children}
           </div>
         </main>
 
-        <footer className="relative container-page flex flex-wrap items-center justify-between gap-2 pb-6 text-xs text-ink-faint">
+        <footer className="container-page flex flex-wrap items-center justify-between gap-2 pb-5 text-xs text-ink-faint">
           <Link href="/" className="hover:text-ink">
             ← Back to overview
           </Link>
@@ -285,25 +284,20 @@ export function AuthShell({ eyebrow, title, description, children }: AuthShellPr
         </footer>
       </div>
 
-      <aside className="relative hidden overflow-hidden border-l border-line bg-canvas-deep lg:block">
-        <div className="pointer-events-none absolute inset-0 grid-veil opacity-60" aria-hidden="true" />
-        <div
-          className="pointer-events-none absolute left-1/2 top-1/3 size-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/10 blur-[110px]"
-          aria-hidden="true"
-        />
-        <div className="relative flex h-full flex-col justify-center gap-10 p-12 xl:p-16">
+      <aside className="hidden border-l border-line bg-canvas-deep lg:block">
+        <div className="flex h-full flex-col justify-center gap-8 p-12 xl:p-16">
           <div>
-            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-primary">
+            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-primary">
               The defining workflow
             </p>
-            <p className="mt-4 font-display text-3xl font-semibold leading-tight tracking-tight text-ink xl:text-4xl">
+            <p className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight text-ink">
               Observe → Question → Hypothesize → Experiment → Analyze → Reward → Observe
             </p>
           </div>
-          <ol className="space-y-4">
+          <ol className="space-y-3.5">
             {WORKFLOW_STEPS.map((item, index) => (
               <li key={item} className="flex items-start gap-3 text-sm text-ink-soft">
-                <span className="numeric grid size-7 shrink-0 place-items-center rounded-full border border-line bg-panel-soft text-[0.6875rem] text-primary">
+                <span className="numeric grid size-6 shrink-0 place-items-center rounded-md border border-line bg-panel text-[0.6875rem] text-primary">
                   0{index + 1}
                 </span>
                 {item}
@@ -602,7 +596,7 @@ export function AuthForm({ variant }: { variant: AuthVariant }) {
               onChange={(value) => setDisplayName(value)}
               placeholder="e.g. Ava"
               hint="A pseudonym is fine. Real student details are never collected."
-              autoComplete="nickname"
+              autoComplete="name"
               error={fieldErrors.displayName}
               disabled={busy}
             />

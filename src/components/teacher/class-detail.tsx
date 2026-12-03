@@ -21,13 +21,17 @@ export function ClassDetail({ classId }: { classId: string }) {
         icon={Eye}
         title="Class not found"
         description="This demo class does not exist. Return to the teacher workspace to choose another."
-        action={<Link href="/teacher" className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline">Back to classes</Link>}
+        action={
+          <Link href="/teacher" className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline">
+            Back to classes
+          </Link>
+        }
       />
     );
   }
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-6">
       <PageHeader
         backHref="/teacher"
         backLabel="All classes"
@@ -47,7 +51,7 @@ export function ClassDetail({ classId }: { classId: string }) {
           const Icon = stat.icon;
           return (
             <div key={stat.label} className="panel flex items-start gap-3 p-4">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-primary/25 bg-primary-soft text-primary">
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-primary/25 bg-primary-soft text-primary">
                 <Icon className="size-4" aria-hidden="true" />
               </span>
               <div>
@@ -60,36 +64,44 @@ export function ClassDetail({ classId }: { classId: string }) {
         })}
       </section>
 
-      <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
-        <Panel className="p-5 sm:p-6">
-          <PanelHeader eyebrow="Roster" title="Student progress" description="Mastery is an average of reasoning scores, not completion speed." />
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <Panel className="min-w-0 p-4 sm:p-6">
+          <PanelHeader
+            eyebrow="Roster"
+            title="Student progress"
+            description="Mastery is an average of reasoning scores, not completion speed."
+          />
           {roster.length > 0 ? (
-            <div className="mt-5 overflow-x-auto">
-              <table className="w-full min-w-[620px] border-collapse text-left text-xs">
+            <div className="mt-4 -mx-1 overflow-x-auto px-1">
+              <table className="w-full min-w-[540px] border-collapse text-left text-xs">
                 <caption className="sr-only">Class roster</caption>
                 <thead>
                   <tr className="border-b border-line text-[0.625rem] uppercase tracking-[0.12em] text-ink-faint">
                     <th scope="col" className="py-2 pr-3 font-medium">Student</th>
                     <th scope="col" className="px-2 py-2 font-medium">Mastery</th>
-                    <th scope="col" className="px-2 py-2 font-medium">Completed</th>
-                    <th scope="col" className="px-2 py-2 font-medium">Attempts</th>
-                    <th scope="col" className="py-2 pl-2 font-medium">Flag</th>
+                    <th scope="col" className="px-2 py-2 font-medium">Done</th>
+                    <th scope="col" className="px-2 py-2 font-medium">Runs</th>
+                    <th scope="col" className="py-2 pl-2 font-medium">Pattern flag</th>
                   </tr>
                 </thead>
                 <tbody>
                   {roster.map((student) => (
                     <tr key={student.id} className="border-b border-line/60 last:border-0">
                       <td className="py-3 pr-3">
-                        <p className="font-medium text-ink">{student.displayName}</p>
-                        <p className="mt-0.5 text-[0.625rem] text-ink-faint">Active {student.lastActive.toLowerCase()}</p>
+                        <p className="whitespace-nowrap font-medium text-ink">{student.displayName}</p>
+                        <p className="mt-0.5 text-[0.625rem] text-ink-faint">
+                          Active {student.lastActive.toLowerCase()}
+                        </p>
                       </td>
-                      <td className="w-40 px-2 py-3">
+                      <td className="w-36 px-2 py-3">
                         <Progress
                           value={student.mastery}
                           label={`${student.displayName} mastery`}
                           tone={student.mastery >= 75 ? "positive" : student.mastery >= 50 ? "primary" : "gold"}
                           size="sm"
+                          hideLabel
                           showValue
+                          valueSuffix="%"
                         />
                       </td>
                       <td className="numeric px-2 py-3 text-ink">{student.completed}</td>
@@ -97,10 +109,10 @@ export function ClassDetail({ classId }: { classId: string }) {
                       <td className="py-3 pl-2">
                         <span
                           className={cn(
-                            "inline-block rounded-full border px-2 py-1 text-[0.625rem]",
+                            "inline-block whitespace-nowrap rounded-md border px-2 py-0.5 text-[0.6875rem]",
                             student.misconception === "None flagged"
-                              ? "border-positive/30 bg-positive-soft/50 text-positive"
-                              : "border-gold/30 bg-gold-soft/50 text-gold",
+                              ? "border-positive/25 bg-positive-soft text-positive"
+                              : "border-gold/25 bg-gold-soft text-gold",
                           )}
                         >
                           {student.misconception}
@@ -118,7 +130,7 @@ export function ClassDetail({ classId }: { classId: string }) {
           )}
         </Panel>
 
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           <Panel className="p-5 sm:p-6">
             <PanelHeader eyebrow="Assignments" title="Missions in this class" />
             <ul className="mt-4 space-y-2">
@@ -126,13 +138,15 @@ export function ClassDetail({ classId }: { classId: string }) {
                 <li key={mission.id}>
                   <Link
                     href={`/missions/${mission.id}`}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-line bg-panel-soft p-3 transition-colors hover:border-primary/50"
+                    className="flex items-center justify-between gap-3 rounded-lg border border-line bg-panel-soft p-3 transition-colors hover:border-primary/50"
                   >
-                    <div>
-                      <p className="text-xs font-medium text-ink">{mission.title}</p>
-                      <p className="mt-0.5 text-[0.625rem] capitalize text-ink-faint">{mission.subject} · {mission.difficulty}</p>
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-medium text-ink">{mission.title}</p>
+                      <p className="mt-0.5 text-[0.625rem] capitalize text-ink-faint">
+                        {mission.subject} · {mission.difficulty}
+                      </p>
                     </div>
-                    <ArrowLeft className="size-3.5 rotate-180 text-primary" aria-hidden="true" />
+                    <ArrowLeft className="size-3.5 shrink-0 rotate-180 text-primary" aria-hidden="true" />
                   </Link>
                 </li>
               ))}
@@ -141,9 +155,9 @@ export function ClassDetail({ classId }: { classId: string }) {
 
           <Panel className="p-5 sm:p-6">
             <PanelHeader eyebrow="Teaching note" title="Use flags as prompts" />
-            <p className="mt-4 text-xs leading-relaxed text-ink-soft">
-              Flags are generated from patterns in reasoning text and variable control. They are conversation
-              starters, not labels. A wrong-but-testable prediction is a useful teaching moment.
+            <p className="mt-3 text-xs leading-relaxed text-ink-soft">
+              Flags are generated from patterns in reasoning text and variable control. They are conversation starters,
+              not labels. A wrong-but-testable prediction is a useful teaching moment.
             </p>
           </Panel>
         </div>

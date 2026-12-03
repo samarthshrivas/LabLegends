@@ -201,16 +201,24 @@ export default function ResultsPage() {
 
           <Panel className="p-5 sm:p-6">
             <PanelHeader eyebrow="Next attempt" title="Sharpen your reasoning" />
-            <ol className="mt-4 space-y-2.5">
-              {evaluation.nextSteps.map((step, index) => (
-                <li key={step} className="flex gap-2.5 text-xs leading-relaxed text-ink-soft">
-                  <span className="numeric grid size-5 shrink-0 place-items-center rounded-full bg-primary-soft text-[0.625rem] text-primary">
-                    {index + 1}
-                  </span>
-                  {step}
-                </li>
-              ))}
-            </ol>
+            {evaluation.nextSteps.length > 0 ? (
+              <ol className="mt-4 space-y-2.5">
+                {evaluation.nextSteps.map((step, index) => (
+                  <li key={step} className="flex gap-2.5 text-xs leading-relaxed text-ink-soft">
+                    <span className="numeric grid size-5 shrink-0 place-items-center rounded-md bg-primary-soft text-[0.625rem] font-semibold text-primary">
+                      {index + 1}
+                    </span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-ink-soft">
+                <CircleCheck className="mt-0.5 size-3.5 shrink-0 text-positive" aria-hidden="true" />
+                Every criterion reached full marks for this mission. Explore another mystery or retry with new
+                parameter combinations.
+              </p>
+            )}
           </Panel>
 
           <Panel className="p-5 sm:p-6">

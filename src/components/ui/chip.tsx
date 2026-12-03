@@ -14,14 +14,14 @@ export type ChipTone =
 
 const TONES: Record<ChipTone, string> = {
   neutral: "border-line bg-panel-soft text-ink-soft",
-  primary: "border-primary/30 bg-primary-soft text-primary",
-  accent: "border-accent/30 bg-accent-soft text-accent",
-  gold: "border-gold/30 bg-gold-soft text-gold",
-  positive: "border-positive/30 bg-positive-soft text-positive",
-  negative: "border-negative/30 bg-negative-soft text-negative",
-  physics: "border-physics/30 bg-physics/10 text-physics",
-  chemistry: "border-chemistry/30 bg-chemistry/10 text-chemistry",
-  biology: "border-biology/30 bg-biology/10 text-biology",
+  primary: "border-primary/25 bg-primary-soft text-primary",
+  accent: "border-accent/25 bg-accent-soft text-accent",
+  gold: "border-gold/25 bg-gold-soft text-gold",
+  positive: "border-positive/25 bg-positive-soft text-positive",
+  negative: "border-negative/25 bg-negative-soft text-negative",
+  physics: "border-physics/25 bg-physics/10 text-physics",
+  chemistry: "border-chemistry/25 bg-chemistry/10 text-chemistry",
+  biology: "border-biology/25 bg-biology/10 text-biology",
 };
 
 export interface ChipProps extends HTMLAttributes<HTMLSpanElement> {
@@ -32,7 +32,7 @@ export function Chip({ tone = "neutral", className, ...props }: ChipProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.1em]",
+        "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-0.5 text-[0.6875rem] font-medium capitalize tracking-wide",
         TONES[tone],
         className,
       )}

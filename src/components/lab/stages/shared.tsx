@@ -34,8 +34,9 @@ export function bumpParameter(
 ) {
   const spec = specs.find((item) => item.id === id);
   const base = parameters[id] ?? spec?.defaultValue ?? 0;
+  const decimals = spec?.decimals ?? 2;
   const next = clamp(base + amount, spec?.min ?? -Infinity, spec?.max ?? Infinity);
-  onParameterChange?.(id, Number(next.toFixed(spec?.decimals ?? 2)));
+  onParameterChange?.(id, Number(next.toFixed(decimals)));
 }
 
 export function InteractiveGroup({
@@ -67,41 +68,93 @@ export function InteractiveGroup({
   );
 }
 
-export function PlusBadge({ x, y, symbol = "+" }: { x: number; y: number; symbol?: string }) {
+export function PlusBadge({
+  x,
+  y,
+  symbol = "+",
+  tone = "primary",
+}: {
+  x: number;
+  y: number;
+  symbol?: string;
+  tone?: "primary" | "gold" | "accent" | "biology" | "chemistry";
+}) {
+  const strokeVar =
+    tone === "gold"
+      ? "var(--gold)"
+      : tone === "accent"
+        ? "var(--accent)"
+        : tone === "biology"
+          ? "var(--biology)"
+          : tone === "chemistry"
+            ? "var(--chemistry)"
+            : "var(--primary)";
+
   return (
-    <g className="stage-bob">
+    <g>
       <circle
         className="stage-hotspot-ring"
         cx={x}
         cy={y}
-        r="11"
-        fill="var(--canvas-deep)"
-        stroke="var(--gold)"
-        strokeOpacity="0.6"
-        strokeDasharray="3 3"
+        r="10"
+        fill="var(--stage-hotspot-bg)"
+        stroke={strokeVar}
+        strokeWidth="1.5"
       />
-      <circle cx={x} cy={y} r="7.5" fill="var(--gold)" />
-      <text x={x} y={y + 3.5} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--gold-ink)">
+      <text
+        x={x}
+        y={y + 3.8}
+        textAnchor="middle"
+        fontSize="12"
+        fontWeight="700"
+        fill={strokeVar}
+      >
         {symbol}
       </text>
     </g>
   );
 }
 
-export function StageGrid() {
+export function StageGrid({ width = 560, height = 270 }: { width?: number; height?: number }) {
   return (
-    <g stroke="var(--line)" strokeWidth="1" strokeDasharray="2 7">
-      {[40, 80, 120, 160, 200].map((y) => (
-        <line key={y} x1="0" y1={y} x2="520" y2={y} />
-      ))}
+    <g>
+      <rect x="0" y="0" width={width} height={height} rx="8" fill="var(--stage-surface)" />
+      <g stroke="var(--stage-grid)" strokeWidth="1">
+        {[54, 108, 162, 216].map((y) => (
+          <line key={`h-${y}`} x1="0" y1={y} x2={width} y2={y} />
+        ))}
+        {[80, 160, 240, 320, 400, 480].map((x) => (
+          <line key={`v-${x}`} x1={x} y1="0" x2={x} y2={height} />
+        ))}
+      </g>
     </g>
   );
 }
 
-export function StageTip({ text }: { text: string }) {
+export function StageDefs() {
   return (
-    <text x="12" y="242" fontSize="10" fill="var(--ink-faint)">
-      {text}
-    </text>
+    <defs>
+      <linearGradient id="glass-shine" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stopColor="var(--stage-glass-shine)" stopOpacity="0.45" />
+        <stop offset="22%" stopColor="var(--stage-glass-shine)" stopOpacity="0.08" />
+        <stop offset="85%" stopColor="var(--stage-glass-shine)" stopOpacity="0" />
+        <stop offset="100%" stopColor="var(--stage-glass-shine)" stopOpacity="0.22" />
+      </linearGradient>
+    </defs>
+  );
+}
+
+export function StageToolbar({
+  tip,
+  children,
+}: {
+  tip: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-line px-1 pt-2.5">
+      <p className="text-xs text-ink-faint">{tip}</p>
+      {children ? <div className="flex flex-wrap items-center gap-1.5">{children}</div> : null}
+    </div>
   );
 }

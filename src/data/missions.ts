@@ -667,7 +667,7 @@ export const MISSIONS: Mission[] = [
     objectives: [
       "Predict how pH and indicator colour behave as base titrant approaches equivalence.",
       "Hold acid and base concentrations fixed while varying added titrant volume across multiple runs.",
-      "Locate the equivalence volume where V_eq = (Cₐ · Vₐ) / C_b and pH = 7.00.",
+      "Locate the equivalence volume where Veq = (Cₐ · Vₐ) / Cb and pH = 7.00.",
       "Cite pH and volume observations in your conclusion.",
     ],
     concepts: ["Acid-base titration", "pH", "Equivalence point", "Neutralization", "Indicator"],
@@ -698,7 +698,7 @@ export const MISSIONS: Mission[] = [
       {
         id: "baseConcentration",
         label: "Base concentration",
-        symbol: "C_b",
+        symbol: "Cb",
         unit: "mol/L",
         min: 0.05,
         max: 0.5,
@@ -710,7 +710,7 @@ export const MISSIONS: Mission[] = [
       {
         id: "titrantVolume",
         label: "Titrant volume added",
-        symbol: "V_b",
+        symbol: "Vb",
         unit: "mL",
         min: 0,
         max: 60,
@@ -728,12 +728,12 @@ export const MISSIONS: Mission[] = [
       {
         id: "h1",
         title: "Keep concentrations fixed first",
-        body: "Leave Cₐ = 0.10 mol/L and C_b = 0.10 mol/L unchanged. Record runs at 10 mL, 25 mL and 30 mL of added base.",
+        body: "Leave Cₐ = 0.10 mol/L and Cb = 0.10 mol/L unchanged. Record runs at 10 mL, 25 mL and 30 mL of added base.",
       },
       {
         id: "h2",
         title: "Calculate equivalence volume",
-        body: "At equivalence, moles of base equal moles of acid: C_b · V_eq = Cₐ · 25.0 mL. When Cₐ = C_b, V_eq = 25.0 mL and pH = 7.00.",
+        body: "At equivalence, moles of base equal moles of acid: Cb · Veq = Cₐ · 25.0 mL. When Cₐ = Cb, Veq = 25.0 mL and pH = 7.00.",
       },
       {
         id: "h3",
@@ -1004,7 +1004,7 @@ export const MISSIONS: Mission[] = [
       {
         id: "externalConcentration",
         label: "External solution concentration",
-        symbol: "C_ext",
+        symbol: "Cₑₓₜ",
         unit: "mol/L",
         min: 0.0,
         max: 1.0,
@@ -1016,7 +1016,7 @@ export const MISSIONS: Mission[] = [
       {
         id: "internalConcentration",
         label: "Internal solution concentration",
-        symbol: "C_int",
+        symbol: "Cᵢₙₜ",
         unit: "mol/L",
         min: 0.1,
         max: 0.8,

@@ -81,6 +81,12 @@
 ## Working status
 Update `STATUS.md` after each implementation session. Do not mark a phase complete until its exit criteria are verified.
 
+## Verification record — 2026-12-03
+- UI/UX, color-system (Carbon Slate dark & Daylight Lab Paper light OKLCH tokens), layout, and 12-stage 2D SVG upgrade executed (demo mode; `src/domain/**` and Supabase logic preserved).
+- `npm run verify` — clean (`eslint`, `tsc --noEmit`, 20 test files / 163 tests passed).
+- `npm run build` — successful (17/17 static routes generated across 20 app routes).
+- Live Chrome DevTools verification — PASS across Desktop (`1440×900`, Dark & Light modes), Mobile (`390×844`), `/`, `/login`, `/student`, `/missions`, `/progress`, `/results/*`, `/tutorial`, `/teacher`, `/teacher/class/class-9b`, `/teacher/reports`, and all 12 `/lab/*` stages (including the redesigned editorial `/` Hero Exhibit + `Optics bench`, `Titration curve`, `Greenhouse signal`, and the `/lab/copper-electroplating-cell` ion-lane fix) with zero console errors/warnings and zero horizontal overflow.
+
 ## Verification record — 2026-11-30
 - `npm run lint` — clean.
 - `npm run typecheck` — clean.

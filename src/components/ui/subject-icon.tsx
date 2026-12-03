@@ -29,8 +29,8 @@ export function SubjectIcon({
   className?: string;
 }) {
   const Icon = ICONS[SUBJECT_META[subject].icon];
-  const iconSize = size === "sm" ? "size-4" : size === "lg" ? "size-7" : "size-5";
-  const tileSize = size === "sm" ? "size-8 rounded-lg" : size === "lg" ? "size-14 rounded-2xl" : "size-10 rounded-xl";
+  const iconSize = size === "sm" ? "size-4" : size === "lg" ? "size-6" : "size-5";
+  const tileSize = size === "sm" ? "size-8 rounded-lg" : size === "lg" ? "size-12 rounded-xl" : "size-10 rounded-lg";
 
   if (!withTile) {
     return <Icon className={cn(iconSize, TONE[subject], className)} aria-hidden="true" />;

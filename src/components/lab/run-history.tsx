@@ -30,7 +30,7 @@ export function RunHistory({
 }) {
   if (runs.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-line px-4 py-8 text-center text-sm text-ink-faint">
+      <p className="rounded-lg border border-dashed border-line px-4 py-8 text-center text-sm text-ink-faint">
         No runs yet. Your first run will appear here with the exact settings used.
       </p>
     );

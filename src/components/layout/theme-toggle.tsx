@@ -58,7 +58,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       aria-label={nextLabel}
       title={nextLabel}
       className={cn(
-        "grid size-10 place-items-center rounded-full border border-line bg-panel-soft text-ink-soft transition-colors",
+        "grid size-9 place-items-center rounded-lg border border-line bg-panel-soft text-ink-soft transition-colors",
         "hover:border-line-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
         className,
       )}

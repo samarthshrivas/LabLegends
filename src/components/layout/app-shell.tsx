@@ -25,6 +25,7 @@ import { Progress } from "@/components/ui/progress";
 import { useDemoStore } from "@/lib/demo-store";
 import { useSession } from "@/lib/auth/session-provider";
 import { levelProgress } from "@/domain/rewards/rewards";
+import { DEMO_CLASSES } from "@/data/demo";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
@@ -35,15 +36,15 @@ interface NavItem {
 }
 
 const STUDENT_NAV: NavItem[] = [
-  { href: "/student", label: "Home", icon: House, description: "Your mission control" },
-  { href: "/missions", label: "Missions", icon: Compass, description: "Browse investigations" },
-  { href: "/progress", label: "Progress", icon: Award, description: "XP, badges and history" },
-  { href: "/tutorial", label: "How it works", icon: BookOpen, description: "First-timer guide" },
+  { href: "/student", label: "Home", icon: House, description: "Mission control" },
+  { href: "/missions", label: "Missions", icon: Compass, description: "12 investigations" },
+  { href: "/progress", label: "Progress", icon: Award, description: "XP, badges & log" },
+  { href: "/tutorial", label: "Guide", icon: BookOpen, description: "3-min walkthrough" },
 ];
 
 const TEACHER_NAV: NavItem[] = [
   { href: "/teacher", label: "Overview", icon: ChartLine, description: "Class analytics" },
-  { href: "/teacher/reports", label: "Reports", icon: FileText, description: "Exportable summaries" },
+  { href: "/teacher/reports", label: "Reports", icon: FileText, description: "Cohort & CSV export" },
 ];
 
 function isActive(pathname: string, href: string): boolean {
@@ -65,7 +66,7 @@ function NavLinks({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => 
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors",
+              "group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors",
               active
                 ? "bg-primary-soft text-ink ring-1 ring-inset ring-primary/25"
                 : "text-ink-soft hover:bg-panel-soft hover:text-ink",
@@ -73,19 +74,19 @@ function NavLinks({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => 
           >
             <span
               className={cn(
-                "grid size-8 place-items-center rounded-lg border transition-colors",
+                "grid size-7 shrink-0 place-items-center rounded-md border transition-colors",
                 active
                   ? "border-primary/30 bg-primary/15 text-primary"
                   : "border-line bg-panel-soft text-ink-faint group-hover:text-ink-soft",
               )}
             >
-              <Icon className="size-4" aria-hidden="true" />
+              <Icon className="size-3.5" aria-hidden="true" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-medium leading-tight">{item.label}</span>
               <span className="block truncate text-[0.6875rem] text-ink-faint">{item.description}</span>
             </span>
-            {active ? <ChevronRight className="size-3.5 text-primary" aria-hidden="true" /> : null}
+            {active ? <ChevronRight className="size-3.5 shrink-0 text-primary" aria-hidden="true" /> : null}
           </Link>
         );
       })}
@@ -93,10 +94,34 @@ function NavLinks({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => 
   );
 }
 
-function ProfileCard() {
+function ProfileCard({ isTeacherRoute }: { isTeacherRoute: boolean }) {
   const { mode, profile, user } = useSession();
   const { state } = useDemoStore();
   const isSupabase = mode === "supabase";
+
+  if (!isSupabase && isTeacherRoute) {
+    const teacherName = state.role === "teacher" ? state.student.displayName : "Ms. Rivera";
+    const totalStudents = DEMO_CLASSES.reduce((sum, item) => sum + item.studentCount, 0);
+    return (
+      <div className="rounded-xl border border-line bg-panel p-3">
+        <div className="flex items-center gap-2.5">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-xs font-semibold text-accent">
+            <GraduationCap className="size-4" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-ink">{teacherName}</p>
+            <p className="text-[0.6875rem] text-ink-faint">
+              Teacher preview · {DEMO_CLASSES.length} classes
+            </p>
+          </div>
+        </div>
+        <p className="numeric mt-2.5 border-t border-line pt-2 text-[0.6875rem] text-ink-faint">
+          {totalStudents} synthetic learners
+        </p>
+      </div>
+    );
+  }
+
   const displayName = isSupabase
     ? profile?.displayName ?? user?.displayName ?? "Learner"
     : state.student.displayName;
@@ -109,21 +134,21 @@ function ProfileCard() {
     .join("");
 
   return (
-    <div className="rounded-2xl border border-line bg-panel-soft p-3.5">
+    <div className="rounded-xl border border-line bg-panel p-3">
       <div className="flex items-center gap-2.5">
-        <span className="grid size-9 place-items-center rounded-full bg-accent-soft text-xs font-semibold text-accent">
+        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary-soft text-xs font-semibold text-primary">
           {initials || "LL"}
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium text-ink">{displayName}</p>
-          <p className="text-[0.6875rem] text-ink-faint">
+          <p className="numeric text-[0.6875rem] text-ink-faint">
             {isSupabase
-              ? `${role === "teacher" ? "Teacher" : "Student"} account · signed in`
-              : `Level ${progress.level} · ${state.student.xp.toLocaleString()} XP`}
+              ? `${role === "teacher" ? "Teacher" : "Student"} · signed in`
+              : `Lvl ${progress.level} · ${state.student.xp.toLocaleString()} XP`}
           </p>
         </div>
         {isSupabase ? null : (
-          <span className="inline-flex items-center gap-1 rounded-full bg-gold-soft px-2 py-1 text-[0.625rem] font-semibold text-gold">
+          <span className="inline-flex items-center gap-1 rounded-md bg-gold-soft px-1.5 py-0.5 text-[0.625rem] font-semibold text-gold">
             <Flame className="size-3" aria-hidden="true" />
             {state.student.streak}
           </span>
@@ -135,7 +160,7 @@ function ProfileCard() {
           max={progress.required}
           label={`Progress to level ${progress.level + 1}`}
           size="sm"
-          className="mt-3"
+          className="mt-2.5"
         />
       )}
     </div>
@@ -152,8 +177,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const isTeacher = pathname.startsWith("/teacher");
   const navItems = isTeacher ? TEACHER_NAV : STUDENT_NAV;
-  // The demo intentionally lets one synthetic user preview both workspaces.
-  // Authenticated accounts get one role; role changes are provisioned server-side.
   const canSwitchWorkspace = mode === "demo";
 
   useEffect(() => {
@@ -192,26 +215,26 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
 
   const sidebarInner = (onNavigate?: () => void) => (
-    <div className="flex h-full flex-col gap-5 p-4">
-      <div className="flex items-center justify-between">
+    <div className="flex h-full flex-col gap-4 p-3.5">
+      <div className="flex items-center justify-between px-1 pt-0.5">
         <BrandMark />
         {onNavigate ? (
           <button
             type="button"
             onClick={onNavigate}
             aria-label="Close navigation"
-            className="grid size-9 place-items-center rounded-full border border-line text-ink-soft"
+            className="grid size-8 place-items-center rounded-lg border border-line text-ink-soft hover:border-line-strong hover:text-ink"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
         ) : null}
       </div>
 
-      <ProfileCard />
+      <ProfileCard isTeacherRoute={isTeacher} />
 
-      <div className="flex-1 space-y-5 overflow-y-auto">
+      <div className="flex-1 space-y-5 overflow-y-auto pt-1">
         <div>
-          <p className="mb-2 px-3 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-ink-faint">
+          <p className="mb-1.5 px-2.5 text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-ink-faint">
             {isTeacher ? "Teaching" : "Investigating"}
           </p>
           <NavLinks items={navItems} onNavigate={onNavigate} />
@@ -219,19 +242,19 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         {canSwitchWorkspace ? (
           <div>
-            <p className="mb-2 px-3 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-ink-faint">
+            <p className="mb-1.5 px-2.5 text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-ink-faint">
               Switch workspace
             </p>
             <Link
               href={isTeacher ? "/student" : "/teacher"}
               onClick={onNavigate}
-              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-ink-soft transition-colors hover:bg-panel-soft hover:text-ink"
+              className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-ink-soft transition-colors hover:bg-panel-soft hover:text-ink"
             >
-              <span className="grid size-8 place-items-center rounded-lg border border-line bg-panel-soft text-ink-faint">
+              <span className="grid size-7 shrink-0 place-items-center rounded-md border border-line bg-panel-soft text-ink-faint">
                 {isTeacher ? (
-                  <House className="size-4" aria-hidden="true" />
+                  <House className="size-3.5" aria-hidden="true" />
                 ) : (
-                  <GraduationCap className="size-4" aria-hidden="true" />
+                  <GraduationCap className="size-3.5" aria-hidden="true" />
                 )}
               </span>
               <span className="min-w-0 flex-1">
@@ -247,18 +270,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         ) : null}
       </div>
 
-      <div className="space-y-2 border-t border-line pt-3">
-        <div className="flex items-center justify-between gap-2 px-1">
-          <span className="text-[0.6875rem] text-ink-faint">Appearance</span>
-          <ThemeToggle />
-        </div>
+      <div className="border-t border-line pt-3">
         <button
           type="button"
           onClick={handleSignOut}
           disabled={signingOut}
           aria-busy={signingOut}
           className={cn(
-            "flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-soft transition-colors",
+            "flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-ink-soft transition-colors",
             "hover:bg-panel-soft hover:text-ink",
             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
             "disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent disabled:hover:text-ink-soft",
@@ -268,7 +287,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {signingOut ? "Signing out…" : "Sign out"}
         </button>
         {signOutError ? (
-          <p role="alert" className="px-1 text-[0.6875rem] leading-snug text-negative">
+          <p role="alert" className="mt-1 px-2 text-[0.6875rem] leading-snug text-negative">
             {signOutError}
           </p>
         ) : null}
@@ -280,12 +299,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-canvas">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-ink"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-ink"
       >
         Skip to content
       </a>
 
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[17rem] border-r border-line bg-canvas-deep/80 backdrop-blur-xl lg:flex lg:flex-col">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[15.5rem] border-r border-line bg-canvas-deep lg:flex lg:flex-col">
         {sidebarInner()}
       </aside>
 
@@ -297,42 +316,42 @@ export function AppShell({ children }: { children: ReactNode }) {
             onClick={() => setMenuOpen(false)}
             className="absolute inset-0 bg-canvas-deep/80 backdrop-blur-sm"
           />
-          <div className="absolute inset-y-0 left-0 w-[18rem] max-w-[85vw] border-r border-line bg-canvas-deep shadow-float">
+          <div className="absolute inset-y-0 left-0 w-[17rem] max-w-[85vw] border-r border-line bg-canvas-deep shadow-float">
             {sidebarInner(() => setMenuOpen(false))}
           </div>
         </div>
       ) : null}
 
-      <div className="lg:pl-[17rem]">
-        <header className="sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur-xl">
+      <div className="lg:pl-[15.5rem]">
+        <header className="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur-md">
           <DemoBanner />
-          <div className="container-page flex h-14 items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
+          <div className="container-page flex h-13 items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setMenuOpen(true)}
                 aria-label="Open navigation"
                 aria-expanded={menuOpen}
-                className="grid size-10 place-items-center rounded-full border border-line bg-panel-soft text-ink-soft lg:hidden"
+                className="grid size-9 place-items-center rounded-lg border border-line bg-panel-soft text-ink-soft lg:hidden"
               >
                 <Menu className="size-4" aria-hidden="true" />
               </button>
-              <span className="hidden text-xs text-ink-faint sm:block">
+              <span className="hidden text-xs text-ink-faint lg:block">
                 {isTeacher ? "Teacher workspace" : "Student workspace"}
                 <span className="mx-2 text-line-strong">/</span>
                 <span className="text-ink-soft">
                   {isTeacher ? "Class analytics" : "Hypothesis-driven science"}
                 </span>
               </span>
-              <BrandMark compact className="lg:hidden" />
+              <BrandMark className="lg:hidden" />
             </div>
             <div className="flex items-center gap-2">
-              <ThemeToggle className="hidden sm:grid" />
+              <ThemeToggle />
             </div>
           </div>
         </header>
 
-        <main id="main-content" className="container-page py-6 lg:py-9">
+        <main id="main-content" className="container-page py-6 lg:py-8">
           {children}
         </main>
       </div>
