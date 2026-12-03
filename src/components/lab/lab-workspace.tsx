@@ -26,6 +26,18 @@ import { Panel, PanelHeader } from "@/components/ui/panel";
 import { SliderField } from "@/components/ui/slider-field";
 import { TextAreaField } from "@/components/ui/field";
 import { requireExperimentModel } from "@/domain/experiments";
+import { OHMS_LAW_MODEL_ID } from "@/domain/experiments/physics/ohms-law";
+import { NEWTONS_SECOND_LAW_MODEL_ID } from "@/domain/experiments/physics/newtons-second-law";
+import { PROJECTILE_MOTION_MODEL_ID } from "@/domain/experiments/physics/projectile-motion";
+import { REFLECTION_MODEL_ID } from "@/domain/experiments/physics/reflection-of-light";
+import { DILUTION_MODEL_ID } from "@/domain/experiments/chemistry/dilution";
+import { TITRATION_MODEL_ID } from "@/domain/experiments/chemistry/acid-base-titration";
+import { REACTION_RATE_MODEL_ID } from "@/domain/experiments/chemistry/reaction-rate";
+import { ELECTROLYSIS_MODEL_ID } from "@/domain/experiments/chemistry/electrolysis";
+import { PHOTOSYNTHESIS_MODEL_ID } from "@/domain/experiments/biology/photosynthesis";
+import { OSMOSIS_MODEL_ID } from "@/domain/experiments/biology/osmosis";
+import { HEART_CIRCULATION_MODEL_ID } from "@/domain/experiments/biology/heart-circulation";
+import { GENETICS_MODEL_ID } from "@/domain/experiments/biology/mendelian-genetics";
 import { evaluateAttempt } from "@/domain/evaluation/rubric";
 import { calculateXp, evaluateBadges } from "@/domain/rewards/rewards";
 import { useDemoStore } from "@/lib/demo-store";
@@ -36,10 +48,79 @@ function defaultParameters(mission: Mission): Record<string, number> {
   return Object.fromEntries(mission.parameters.map((spec) => [spec.id, spec.defaultValue]));
 }
 
-const OUTPUT_META: Record<Mission["subject"], { key: string; label: string; unit: string; parameters: string[] }> = {
-  physics: { key: "current", label: "Current", unit: "A", parameters: ["voltage", "resistance"] },
-  chemistry: { key: "finalConcentration", label: "Final conc.", unit: "mol/L", parameters: ["initialConcentration", "initialVolume", "finalVolume"] },
-  biology: { key: "rate", label: "Relative rate", unit: "%", parameters: ["light", "co2"] },
+const OUTPUT_META: Record<string, { key: string; label: string; unit: string; parameters: string[] }> = {
+  [OHMS_LAW_MODEL_ID]: {
+    key: "current",
+    label: "Current",
+    unit: "A",
+    parameters: ["voltage", "resistance"],
+  },
+  [NEWTONS_SECOND_LAW_MODEL_ID]: {
+    key: "acceleration",
+    label: "Acceleration",
+    unit: "m/s²",
+    parameters: ["appliedForce", "mass", "simSpeed"],
+  },
+  [PROJECTILE_MOTION_MODEL_ID]: {
+    key: "range",
+    label: "Range",
+    unit: "m",
+    parameters: ["initialVelocity", "launchAngle", "gravity"],
+  },
+  [REFLECTION_MODEL_ID]: {
+    key: "reflectionAngle",
+    label: "Reflection θᵣ",
+    unit: "°",
+    parameters: ["incidenceAngle", "wavelength"],
+  },
+  [DILUTION_MODEL_ID]: {
+    key: "finalConcentration",
+    label: "Final conc.",
+    unit: "mol/L",
+    parameters: ["initialConcentration", "initialVolume", "finalVolume"],
+  },
+  [TITRATION_MODEL_ID]: {
+    key: "ph",
+    label: "Solution pH",
+    unit: "pH",
+    parameters: ["acidConcentration", "baseConcentration", "titrantVolume"],
+  },
+  [REACTION_RATE_MODEL_ID]: {
+    key: "productFormed",
+    label: "Product",
+    unit: "mol/L",
+    parameters: ["temperature", "concentration", "duration"],
+  },
+  [ELECTROLYSIS_MODEL_ID]: {
+    key: "depositedMass",
+    label: "Cu mass",
+    unit: "g",
+    parameters: ["voltage", "concentration", "duration"],
+  },
+  [PHOTOSYNTHESIS_MODEL_ID]: {
+    key: "rate",
+    label: "Relative rate",
+    unit: "%",
+    parameters: ["light", "co2"],
+  },
+  [OSMOSIS_MODEL_ID]: {
+    key: "relativeProtoplastVolume",
+    label: "Protoplast vol.",
+    unit: "%",
+    parameters: ["externalConcentration", "internalConcentration"],
+  },
+  [HEART_CIRCULATION_MODEL_ID]: {
+    key: "cardiacOutput",
+    label: "Cardiac output",
+    unit: "L/min",
+    parameters: ["heartRate", "simSpeed"],
+  },
+  [GENETICS_MODEL_ID]: {
+    key: "dominantPhenotypePct",
+    label: "Purple prob.",
+    unit: "%",
+    parameters: ["parent1Genotype", "parent2Genotype", "sampleSize", "trialNumber"],
+  },
 };
 
 export function LabWorkspace({ mission }: { mission: Mission }) {
@@ -61,7 +142,7 @@ export function LabWorkspace({ mission }: { mission: Mission }) {
   const parameters = parameterOverride ?? latestRun?.parameters ?? defaultParameters(mission);
 
   const model = useMemo(() => requireExperimentModel(mission.experimentModelId), [mission.experimentModelId]);
-  const output = OUTPUT_META[mission.subject];
+  const output = OUTPUT_META[mission.experimentModelId] ?? OUTPUT_META[OHMS_LAW_MODEL_ID];
   const selectedRun = runs.find((run) => run.id === selectedRunId) ?? latestRun;
   const explanation = selectedRun
     ? model.run({ parameters: selectedRun.parameters }).explanation
@@ -181,9 +262,11 @@ export function LabWorkspace({ mission }: { mission: Mission }) {
             <div className="rounded-2xl border border-line bg-panel-soft/60 p-2">
               <ExperimentStage
                 subject={mission.subject}
+                modelId={mission.experimentModelId}
                 parameters={parameters}
                 observations={selectedRun?.observations ?? []}
                 specs={mission.parameters}
+                runs={runs}
                 onParameterChange={(id, value) =>
                   setParameterOverride((current) => ({ ...(current ?? parameters), [id]: value }))
                 }
@@ -262,7 +345,12 @@ export function LabWorkspace({ mission }: { mission: Mission }) {
               description="The highlighted point marks your current settings."
             />
             <div className="mt-4">
-              <ModelChart subject={mission.subject} parameters={parameters} />
+              <ModelChart
+                subject={mission.subject}
+                modelId={mission.experimentModelId}
+                parameters={parameters}
+                runs={runs}
+              />
             </div>
           </Panel>
 

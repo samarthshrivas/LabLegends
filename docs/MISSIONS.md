@@ -55,8 +55,11 @@ Each mission definition should contain:
 ## Content quality
 Write for the learner's grade band. Do not use the same text for every age. Provide glossary definitions and optional “learn the concept” panels. All story details are fictional and must not obscure the scientific task.
 
-## Implementation status — 2026-11-27
-- [x] All three starter missions are defined in `src/data/missions.ts` and playable through the shared lab shell.
+## Implementation status — 2026-11-30
+- [x] All 12 missions (4 Physics, 4 Chemistry, 4 Biology) are defined in `src/data/missions.ts` and playable through the shared lab shell:
+  - **Physics:** `satellite-went-dark` (Ohm's Law), `runaway-lab-trolley` (Newton's Second Law), `parabolic-beacon-launch` (Projectile Motion), `mirror-periscope-alignment` (Reflection of Light).
+  - **Chemistry:** `mystery-of-concentration` (Dilution), `neutralizing-unknown-acid` (Acid-Base Titration), `collision-vessel-kinetics` (Reaction Rate), `copper-electroplating-cell` (Electrolysis).
+  - **Biology (`pending-subject-review`):** `greenhouse-signal` (Photosynthesis), `wilting-leaf-cells` (Osmosis), `cardiac-cycle-pathway` (Heart & Blood Circulation), `pea-plant-inheritance` (Mendelian Genetics).
 - [x] Each mission includes briefing, objectives, concepts, misconceptions, parameter ranges, rubric criteria, hints, mastery threshold, limitations and references.
-- [x] Biology mission is explicitly gated as `pending-subject-review`.
+- [x] All four Biology missions are explicitly gated as `pending-subject-review` and labelled conceptual/educational.
 - [ ] Glossary definitions, “learn the concept” panels, accessibility narration fields and offline availability flags are not implemented yet.

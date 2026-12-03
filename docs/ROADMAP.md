@@ -34,13 +34,14 @@
 
 **Exit:** a student can complete the entire Physics mission and see persisted results (or clearly labelled demo persistence). ✅ Demo persistence via `localStorage`.
 
-## Phase 3 — Chemistry and Biology
+## Phase 3 — Chemistry and Biology (and 12-Experiment Expansion)
 - [x] Dilution simulation and tests.
 - [x] Photosynthesis conceptual model, subject review gate and tests.
-- [x] Add the two corresponding story missions.
+- [x] Nine additional interactive 2D simulations and tests across Physics (Newton's 2nd Law, Projectile Motion, Reflection), Chemistry (Titration, Reaction Rate, Electrolysis) and Biology (Osmosis, Heart Circulation, Mendelian Genetics).
+- [x] Add all twelve story missions to `src/data/missions.ts` with interactive SVG stages and charts.
 - [x] Ensure each subject has distinct visual identity but consistent controls.
 
-**Exit:** one complete mission in each subject. ✅ Biology remains explicitly pending subject review.
+**Exit:** four complete missions in each subject (12 total). ✅ All four Biology missions remain explicitly pending subject review.
 
 ## Phase 4 — Progress and teacher dashboard
 - [x] Student progress, XP, badges and mission history.
@@ -80,12 +81,14 @@
 ## Working status
 Update `STATUS.md` after each implementation session. Do not mark a phase complete until its exit criteria are verified.
 
-## Verification record — 2026-11-27
+## Verification record — 2026-11-30
 - `npm run lint` — clean.
 - `npm run typecheck` — clean.
-- `npm run test -- --run` — 7 files, 32 tests passed.
-- `npm run build` — successful; 16 routes generated, including `/tutorial`, `/offline`, `/manifest.webmanifest` and `/icon.svg`.
+- `npm run test` — 20 files, 163 tests passed.
+- `npm run verify` — clean.
+- `npm run build` — successful; 17 routes generated, including `/tutorial`, `/offline`, `/manifest.webmanifest` and `/icon.svg`.
 - Dev server smoke test — `/`, `/tutorial`, `/offline`, `/manifest.webmanifest`, `/sw.js`, `/missions`, `/student`, `/lab/satellite-went-dark` all returned HTTP 200; earlier smoke test covered login, briefing, results, progress and teacher routes.
+- Production server smoke test — 34 routes including `/`, `/login`, `/student`, `/missions`, `/tutorial`, `/progress`, `/teacher`, `/teacher/reports`, `/offline`, `/manifest.webmanifest`, and all 12 `/missions/<id>` and `/lab/<id>` routes returned HTTP 200.
 - Supabase — linked project migrations applied; 3 missions and 5 badges seeded; anonymous reads of published catalog verified; advisors show only intentional authenticated `SECURITY DEFINER` helpers and unused-index info for the new schema.
 - Vercel — new project `lablegends-opencode` deployed to `https://lablegends-opencode.vercel.app` with the Next.js preset; production smoke checks returned HTTP 200 for all primary routes. Deployment Protection (Vercel Authentication) is enabled.
 - Documentation audit — all Markdown files reviewed; checkboxes reconciled with implemented code and status notes added to planning docs.

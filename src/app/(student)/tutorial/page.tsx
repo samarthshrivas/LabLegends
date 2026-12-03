@@ -304,7 +304,7 @@ export default function TutorialPage() {
           </span>
           <div>
             <h2 className="text-base font-semibold text-ink">Ready for a real mission?</h2>
-            <p className="mt-1 text-sm text-ink-soft">The catalogue has three investigations waiting for you.</p>
+            <p className="mt-1 text-sm text-ink-soft">The catalogue has twelve investigations waiting for you.</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
