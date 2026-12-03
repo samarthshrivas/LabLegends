@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import { SessionProvider } from "@/lib/auth/session-provider";
 import { DemoProvider } from "@/lib/demo-store";
 import { THEME_SCRIPT } from "@/components/layout/theme-toggle";
 import { OfflineIndicator } from "@/components/pwa/offline-indicator";
@@ -64,7 +65,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="min-h-full">
         <ServiceWorkerRegistrar />
         <OfflineIndicator />
-        <DemoProvider>{children}</DemoProvider>
+        <DemoProvider>
+          <SessionProvider>{children}</SessionProvider>
+        </DemoProvider>
       </body>
     </html>
   );

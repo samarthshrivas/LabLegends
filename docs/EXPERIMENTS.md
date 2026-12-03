@@ -73,3 +73,4 @@ Every simulation added to the product must:
   - `biology.mendelian-genetics` (`0.1.0-conceptual`): single-locus autosomal complete-dominance pea flower model (`P` purple / `p` white; parent genotypes `pp`/`Pp`/`PP`, sample size 4–100, trial 1–20; excludes incomplete dominance, linkage, polygenic traits and environment).
 - [x] All 12 models are unit-tested, registered in `src/domain/experiments/index.ts`, and playable through interactive 2D SVG stages, charts, run history and changed-variable comparisons.
 - [x] 2D SVG is the default renderer; WebGL capability detection is present. Phaser/Three.js renderers are not implemented yet.
+- [ ] Optional 3D/VR renderer planned: Three.js + React Three Fiber + `@react-three/xr` behind capability checks, with WebXR headset controls later. It will render the same deterministic model outputs; 2D SVG remains the fallback.

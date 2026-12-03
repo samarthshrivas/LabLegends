@@ -2,12 +2,16 @@
 
 import { useState } from "react";
 import { Info, RotateCcw } from "lucide-react";
+import { useSession } from "@/lib/auth/session-provider";
 import { useDemoStore } from "@/lib/demo-store";
 import { Button } from "@/components/ui/button";
 
 export function DemoBanner() {
+  const { mode } = useSession();
   const { resetDemo } = useDemoStore();
   const [confirming, setConfirming] = useState(false);
+
+  if (mode === "supabase") return null;
 
   return (
     <div className="border-b border-line bg-panel-soft/70">
