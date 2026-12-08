@@ -20,8 +20,10 @@
 - `SessionProvider` shares browser-side session state across demo and Supabase modes. `src/proxy.ts` / `src/lib/supabase/proxy.ts` call `getClaims()`, copy refreshed auth cookies and set private no-store cache headers. Unauthenticated protected routes redirect to `/login`; authenticated users are redirected away from `/login` to their role workspace.
 - Authorization roles are read only from server-controlled `app_metadata` and the persisted `profiles` row. A hardening migration makes the signup trigger ignore user-editable `user_metadata.role`, and teacher routes redirect students to `/student`.
 - Demo sign-in/sign-out are unchanged; Supabase sign-out is wired through `SessionProvider`.
-- Verification run on 2026-11-30: `npm run lint` clean, `npm run typecheck` clean, `npm run test` 20 files / 163 tests passing, `npm run verify` clean, and `npm run build` successful with 17 routes.
-- Deployed test environment: `https://lablegends-opencode.vercel.app` (new Vercel project, Next.js preset, Vercel Authentication enabled). Demo-mode production smoke checks returned HTTP 200 for `/`, `/login`, `/sign-up`, `/recover`, `/auth/auth-code-error`, `/student`, `/teacher`, `/missions`, `/tutorial`, `/offline`, `/manifest.webmanifest` and `/sw.js`.
+- Server-authoritative reward grant implemented: migration `20261129150000_grant_attempt_rewards.sql` (applied to the linked project as version `20261129150138`) adds a `SECURITY DEFINER` `public.grant_attempt_rewards(p_attempt_id uuid)` RPC with `search_path = public, pg_temp`. It derives identity from `auth.uid()`, requires attempt ownership, a completed attempt, a published + reviewed mission and a stored evaluation, recomputes XP deterministically and is idempotent via the `xp_ledger` attempt unique index. It returns `{ xp, badges, alreadyGranted }` and never accepts client-supplied XP, score or user ID. `evaluations.total` and `mastery_threshold` were widened to `numeric(5,2)`.
+- Authenticated `POST /api/rewards/grant` added in `src/app/api/rewards/grant/route.ts` with pure helpers in `src/lib/rewards/grant-response.ts`: strict Zod `{ attempt_id: UUID }`, 400/401/403/404/409/422/500 mapping, private no-store responses, safe error bodies and no service-role key. The grant button is not yet wired into the lab UI, which still persists demo state in `localStorage`.
+- Verification run on 2026-12-03: `npm run lint` clean, `npm run typecheck` clean, `npm run test` 22 files / 191 tests passing, `npm run verify` clean, and `npm run build` successful with 17 static pages generated and `/api/rewards/grant` rendered dynamically.
+- Deployed test environment: `https://lablegends-opencode.vercel.app` (new Vercel project, Next.js preset, Vercel Authentication enabled). Demo-mode production smoke checks returned HTTP 200 for 14 routes: `/`, `/login`, `/sign-up`, `/recover`, `/auth/auth-code-error`, `/student`, `/teacher`, `/missions`, `/tutorial`, `/offline`, `/manifest.webmanifest`, `/sw.js`, `/missions/satellite-went-dark` and `/lab/satellite-went-dark`. An unauthenticated `POST /api/rewards/grant` returned 401 with a safe error body.
 - Supabase-mode redirect smoke test: unauthenticated `/teacher` and `/student` returned 307 to `/login?next=…`; `/login` returned 200. The proxy is at `src/proxy.ts` so Next.js discovers it in this `src/` project.
 - Production server smoke test covered 34 routes including all 12 `/missions/<id>` and `/lab/<id>` routes; all returned HTTP 200 from `next start`.
 
@@ -30,16 +32,16 @@
 - Science models and evaluation remain deterministic, testable and separate from UI components.
 - Started with the Physics vertical slice, then expanded to 4 missions per subject (12 total) using the same lab shell.
 - All four Biology models (`photosynthesis`, `osmosis`, `heart-circulation`, `mendelian-genetics`) are explicitly labelled conceptual/educational and gated as `pending-subject-review`; they must not be used for assessed scoring until reviewed.
-- Synthetic demo data only; Supabase schema/RLS and Auth screens are implemented, but persistence cutover, server-side scoring/reward grants, class-join RPCs, email template configuration and automated RLS tests remain future work.
+- Synthetic demo data only; Supabase schema/RLS, Auth screens and the server-authoritative reward grant (`grant_attempt_rewards` + `POST /api/rewards/grant`) are implemented, but the UI persistence cutover, a server-side evaluator that writes `evaluations` rows, class-join RPCs, email template configuration and automated RLS tests remain future work.
 - Hints never reduce XP; retries are always allowed; no speed bonus exists anywhere in the reward logic.
 - Navigation is path-aware in the demo shell. In Supabase mode, `src/lib/auth/routes.ts` drives session-aware redirects for protected routes and role-aware post-sign-in landing pages.
 
 ## Known gaps
-- Supabase tables/RLS/seed and Auth screens exist, but server-side scoring, XP grants, class-join RPC and persistence cutover are not wired yet.
+- Supabase tables/RLS/seed, Auth screens and the server-authoritative XP grant (`grant_attempt_rewards` + `POST /api/rewards/grant`) exist, but a server-side evaluator that writes `evaluations` rows, the class-join RPC and the UI persistence cutover are not wired yet.
 - Supabase email templates and the redirect URL allowlist must be configured in the Supabase dashboard before confirmation/recovery emails work outside local testing.
-- No runtime Zod validation for mission definitions or experiment submissions; demo login, Supabase env config and auth forms are validated.
+- No runtime Zod validation for mission definitions or experiment submissions; demo login, Supabase env config, auth forms and reward grant requests are validated.
 - Session-aware route guards exist in Supabase mode; teacher assignment mutations and mission unlock/gating are not implemented yet.
-- Automated RLS authorization tests, endpoint rate limiting and server-side reward grants are still pending.
+- Automated RLS authorization tests, endpoint rate limiting and the full UI persistence cutover are still pending.
 - No Playwright integration/E2E tests, formal accessibility audit, screen-reader pass or low-end device performance pass yet.
 - Biology model still pending subject review; no pilot metrics are instrumented and no learning-outcome claims are made.
 
@@ -72,3 +74,5 @@
 - Added `SessionProvider` for shared demo/Supabase session state and Supabase sign-out; demo sign-in/sign-out are unchanged.
 - Hardened role provisioning: roles now come from server-controlled `app_metadata`/profiles, the signup trigger ignores user-editable role metadata, and teacher routes redirect students to `/student`.
 - Verified 2026-11-30: lint and typecheck clean, 20 test files / 163 tests passed, build generated 17 routes; demo-mode production smoke checks returned HTTP 200 for all listed routes.
+- Added the server-authoritative reward grant: `grant_attempt_rewards` `SECURITY DEFINER` RPC (migration applied as `20261129150138`), authenticated `POST /api/rewards/grant` route with strict Zod validation and safe 400/401/403/404/409/422/500 error mapping, `numeric(5,2)` evaluation columns, and 28 new unit tests.
+- Verified 2026-12-03: lint and typecheck clean, 22 test files / 191 tests passed, build generated 17 static pages plus a dynamic `/api/rewards/grant` route; demo-mode smoke checks returned HTTP 200 for 14 routes and unauthenticated grant returned 401.

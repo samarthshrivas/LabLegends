@@ -34,7 +34,7 @@
 - Basic keyboard and screen-reader labels verified.
 - Responsive at phone, tablet and desktop widths.
 
-## Coverage status — 2026-11-27
+## Coverage status — 2026-12-03
 
 ### Unit tests
 - [x] Ohm's Law known values, zero/negative resistance rejected, unit/range validation.
@@ -43,8 +43,9 @@
 - [ ] Mission state machine transition tests (pure state module not implemented).
 - [x] Evaluator criterion scores, partial credit, evidence matching, unsupported guess and no speed term.
 - [x] Rewards no speed bonus, capped persistence bonus, badge behaviour and level progress.
-- [ ] XP idempotency and immutable ledger tests (server-side ledger not implemented).
-- [ ] Authorization tests (backend not implemented).
+- [x] Reward grant boundary and route tests: strict Zod request/response validation, invalid UUIDs, client-supplied `xp`/`score`/`user_id` rejected, idempotent replay handling, safe error mapping to 400/401/403/404/409/422/500, and private no-store headers.
+- [x] Reward grant route test confirms unauthenticated calls return 401 before the RPC runs.
+- [ ] Automated RLS/DB tests for attempt ownership and RPC idempotency (verified manually; the RPC uses `auth.uid()` and the `xp_ledger` attempt unique index).
 - [x] PWA cache policy allowlist tests.
 
 ### Integration tests
@@ -57,6 +58,7 @@
 - [x] Typecheck and lint clean.
 - [x] Domain tests pass.
 - [x] Build succeeds and route smoke tests return expected status codes.
+- [x] Reward grant smoke: 14 demo-mode production routes returned HTTP 200 and unauthenticated `POST /api/rewards/grant` returned 401 with a safe error body.
 - [ ] No critical console errors (browser console audit not yet performed).
 - [ ] Basic keyboard and screen-reader labels verified (manual audit pending).
 - [ ] Responsive at phone, tablet and desktop widths (manual audit pending).

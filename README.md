@@ -38,8 +38,9 @@ LabLegends is a browser-first, gamified virtual science laboratory where student
 - **Supabase foundation and Auth**
   - Postgres schema, RLS policies, column-level write grants and seeded catalog in the linked project
   - Generated TypeScript database types, browser/server clients and Next.js `src/proxy.ts` session refresh
-  - Supabase Auth screens at `/login`, `/sign-up`, `/recover`, `/auth/confirm` and `/auth/auth-code-error`
-  - Session-aware redirects for protected routes; demo mode remains the default unless `NEXT_PUBLIC_DEMO_MODE=false` is set with valid Supabase env
+   - Supabase Auth screens at `/login`, `/sign-up`, `/recover`, `/auth/confirm` and `/auth/auth-code-error`
+   - Session-aware redirects for protected routes; demo mode remains the default unless `NEXT_PUBLIC_DEMO_MODE=false` is set with valid Supabase env
+   - Server-authoritative rewards: an authenticated `POST /api/rewards/grant` route calls the hardened `grant_attempt_rewards` RPC, which recomputes XP from stored data, grants it once per attempt and accepts no client-supplied XP, score or user ID
 
 ## Current status
 
@@ -53,8 +54,8 @@ LabLegends is a browser-first, gamified virtual science laboratory where student
 | Supabase Postgres schema, RLS and catalog seed | Implemented foundation |
 | Supabase Auth and session-aware routing | Implemented; demo mode remains default |
 | Supabase email templates and redirect URL allowlist | Must be configured before production auth |
-| Server-authoritative scoring and immutable XP ledger | Append-only ledger schema and RLS added; grant RPC pending |
-| Runtime Zod validation for mission definitions | Not implemented; demo login, Supabase env and auth forms are validated |
+| Server-authoritative reward grant | Idempotent `grant_attempt_rewards` RPC + authenticated `POST /api/rewards/grant` implemented; UI persistence cutover and server-side evaluator still pending |
+| Runtime Zod validation for mission definitions | Mission definitions not runtime-validated; demo login, Supabase env, auth forms and reward grant requests are validated |
 | Playwright E2E and formal accessibility audit | Not implemented |
 | Subject-expert review and pilot instrumentation | Not implemented |
 
@@ -198,24 +199,24 @@ tests/unit/            Vitest unit tests
 
 ## Verification
 
-Last verified 2026-11-30:
+Last verified 2026-12-03:
 
 ```text
 npm run lint        clean
 npm run typecheck   clean
-npm run test        20 files, 163 tests passed
+npm run test        22 files, 191 tests passed
 npm run verify      clean
-npm run build       successful; 17 routes generated
+npm run build       successful; 17 static pages generated; /api/rewards/grant dynamic
 ```
 
-Demo-mode production smoke tests returned HTTP 200 for `/`, `/login`, `/sign-up`, `/recover`, `/auth/auth-code-error`, `/student`, `/teacher`, `/missions`, `/tutorial`, `/offline`, `/manifest.webmanifest` and `/sw.js`. A Supabase-mode redirect smoke test returned 307 from `/teacher` and `/student` to `/login?next=…`; `/login` returned 200. Supabase migrations were applied to the linked project; the seeded catalog has 3 missions and 5 badges. The deployed test environment is available at `https://lablegends-opencode.vercel.app` with Vercel Authentication enabled. Supabase email templates and the redirect URL allowlist still need configuration; the Auth/persistence cutover is not complete. Browser install prompt, Playwright E2E, formal accessibility audit and low-end device performance pass are not yet verified.
+Demo-mode production smoke tests returned HTTP 200 for 14 routes: `/`, `/login`, `/sign-up`, `/recover`, `/auth/auth-code-error`, `/student`, `/teacher`, `/missions`, `/tutorial`, `/offline`, `/manifest.webmanifest`, `/sw.js`, `/missions/satellite-went-dark` and `/lab/satellite-went-dark`. An unauthenticated `POST /api/rewards/grant` returned 401 with a safe error body. A Supabase-mode redirect smoke test returned 307 from `/teacher` and `/student` to `/login?next=…`; `/login` returned 200. The reward-grant migration was applied to the linked project as version `20261129150138`; the seeded catalog has 3 missions and 5 badges. The deployed test environment is available at `https://lablegends-opencode.vercel.app` with Vercel Authentication enabled. Supabase email templates and the redirect URL allowlist still need configuration; the UI persistence cutover and server-side evaluator are not complete. Browser install prompt, Playwright E2E, formal accessibility audit and low-end device performance pass are not yet verified.
 
 ## Security and privacy
 
 - Demo users, classes and attempts are synthetic; no real student information is used.
 - No inventor personal or contact details are included in code, seeds or documentation.
 - Secrets are not placed in client code; `.env.example` contains placeholders only. Only the Supabase publishable key is intended for browser use.
-- Supabase RLS and column-level write grants are enabled on the implemented schema. Auth screens and session-aware routing are implemented, but Supabase email templates and the redirect URL allowlist must be configured, and server-side reward grants are still pending.
+- Supabase RLS and column-level write grants are enabled on the implemented schema. Auth screens and session-aware routing are implemented. Server-side reward grants are implemented through the authenticated `grant_attempt_rewards` RPC (`POST /api/rewards/grant`), but Supabase email templates and the redirect URL allowlist must be configured and the UI persistence cutover remains pending.
 - Authorization roles come from server-controlled `app_metadata` and persisted profiles; user-editable `user_metadata.role` is ignored and students are redirected away from teacher routes.
 - Private routes are excluded from the service-worker cache. Responses carrying refreshed auth cookies use private no-store cache headers.
 - Real student use would require a completed persistence/authorization cutover, automated RLS tests, rate limiting, privacy notice, guardian/school consent and institutional review. This demo does not claim legal compliance.
@@ -234,7 +235,23 @@ Please open an issue for larger changes or scope decisions, especially anything 
 
 ## API reference
 
-Not applicable yet. The current demo has no public API; all persistence is local and all evaluation runs in deterministic client-side domain modules.
+Demo mode still runs entirely client-side. One authenticated server endpoint is implemented for Supabase mode.
+
+### POST /api/rewards/grant
+
+Grant the server-computed XP and badges for a completed attempt the caller owns. XP, badges and identity are derived server-side; the body carries only the attempt id.
+
+**Request:**
+```json
+{ "attempt_id": "11111111-1111-4111-8111-111111111111" }
+```
+
+**Response (200):**
+```json
+{ "data": { "xp": 134, "badges": ["mission-solver"], "alreadyGranted": false } }
+```
+
+**Errors:** `400` invalid body, `401` unauthenticated, `403` caller does not own the attempt, `404` attempt/evaluation not found, `409` concurrent grant, `422` attempt not eligible, `500` unexpected. Success and error responses use `Cache-Control: private, no-store` and never echo database details.
 
 ## License
 

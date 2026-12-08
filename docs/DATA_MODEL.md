@@ -71,7 +71,7 @@ This is the implemented Supabase/Postgres foundation, not a schema specified by 
 ### evaluations
 - `id` UUID
 - `attempt_id` FK `mission_attempts`, unique
-- `criteria` JSONB, `total`, `mastery_threshold`, `passed`
+- `criteria` JSONB, `total` and `mastery_threshold` as `numeric(5,2)` (widened from `integer` to preserve fractional rubric totals), `passed`
 - `headline`, `summary`, `strengths`, `next_steps`
 - `rubric_version`, `created_at`
 - No client write policy; evaluations are intended to be inserted by trusted server code.
@@ -95,6 +95,18 @@ This is the implemented Supabase/Postgres foundation, not a schema specified by 
 - append-only: clients have read-only access; updates/deletes are blocked by a trigger
 - unique attempt award prevents duplicate grants
 
+## Server-authoritative reward grant
+
+`public.grant_attempt_rewards(p_attempt_id uuid)` is a `SECURITY DEFINER` function (`search_path = public, pg_temp`) and the only path that writes reward rows.
+
+- **Identity:** derived from `auth.uid()`; the caller must own the attempt. No client-supplied user ID is accepted.
+- **Eligibility:** the attempt must be `completed`, the mission `is_published` and `review_status = 'reviewed'`, and a stored `evaluations` row must exist.
+- **XP:** recomputed deterministically from the stored evaluation total, mission `base_xp`, run count and evidence score. It mirrors the domain rules — no speed term, retries never reduce XP, persistence bonus capped at 20.
+- **Badges:** recomputed from stored attempt data using rules that mirror `evaluateBadges()`.
+- **Idempotency:** `xp_ledger` has a unique partial index on `attempt_id`; the insert uses `on conflict do nothing` and returns the existing amount with `alreadyGranted = true`.
+- **Returns:** `{ xp, badges, alreadyGranted }`.
+- **Access:** `EXECUTE` is revoked from `public` and `anon` and granted only to `authenticated`. The API layer (`POST /api/rewards/grant`) calls it with the user's JWT; no service-role key is used.
+
 ## Security and RLS
 
 - RLS is enabled on every public table.
@@ -110,7 +122,7 @@ This is the implemented Supabase/Postgres foundation, not a schema specified by 
 
 Use display names or pseudonyms in classroom views. Do not collect birth dates, home addresses, phone numbers or unnecessary sensitive information. Seeds contain catalog content only; no student or personal data is seeded.
 
-## Current status — 2026-11-28
+## Current status — 2026-12-03
 
 - [x] Postgres tables, enums, indexes and migration added.
 - [x] RLS policies and column-level write restrictions added.
@@ -119,6 +131,7 @@ Use display names or pseudonyms in classroom views. Do not collect birth dates, 
 - [x] Supabase browser/server clients and Next.js `src/proxy.ts` session refresh added.
 - [x] Role provisioning hardened: the signup trigger reads server-controlled `app_metadata.role` and ignores user-editable role metadata.
 - [x] Auth screens (`/login`, `/sign-up`, `/recover`, `/auth/confirm`) and session-aware routing are implemented; demo mode remains the default.
-- [ ] Server actions/RPCs for attempt submission, deterministic evaluation and XP grants are not implemented yet.
+- [x] Idempotent server-authoritative XP and badge grant RPC (`grant_attempt_rewards`) and authenticated `POST /api/rewards/grant` route added; `evaluations.total` and `mastery_threshold` widened to `numeric(5,2)`.
+- [ ] A server-side evaluator that writes `evaluations` rows, plus attempt-submission server actions, is not implemented yet.
 - [ ] Join-code hashing and a secure class-join RPC are not implemented yet.
 - [ ] The UI still persists demo state in `localStorage` under `lablegends.demo.v1`.
