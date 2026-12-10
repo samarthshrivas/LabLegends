@@ -44,33 +44,32 @@ export function FirstTimerBanner() {
   };
 
   return (
-    <section className="panel relative overflow-hidden border-primary/25 p-5 sm:p-6">
-      <div className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-primary/10 blur-3xl" />
+    <section className="panel relative border-primary/25 p-4 sm:p-5">
       <button
         type="button"
         onClick={dismiss}
         aria-label="Dismiss tutorial invitation"
-        className="absolute right-3 top-3 rounded-lg p-1.5 text-ink-faint transition-colors hover:bg-panel-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-primary"
+        className="absolute right-3 top-3 rounded-md p-1.5 text-ink-faint transition-colors hover:bg-panel-soft hover:text-ink"
       >
         <X className="size-4" aria-hidden="true" />
       </button>
-      <div className="relative flex flex-wrap items-center gap-4">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
-          <BookOpen className="size-5" aria-hidden="true" />
+      <div className="flex flex-wrap items-center gap-4 pr-8">
+        <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-primary/25 bg-primary-soft text-primary">
+          <BookOpen className="size-4.5" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-primary">New to LabLegends?</p>
-          <h2 className="mt-1 text-base font-semibold text-ink">Take the three-minute tour</h2>
-          <p className="mt-1 text-sm text-ink-soft">
+          <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-primary">New to LabLegends?</p>
+          <h2 className="mt-0.5 text-base font-semibold text-ink">Take the three-minute tour</h2>
+          <p className="mt-0.5 text-xs text-ink-soft sm:text-sm">
             Learn the investigation loop, then try a tiny experiment before starting a mission.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/tutorial" className={buttonStyles("primary", "md")}>
+          <Link href="/tutorial" className={buttonStyles("primary", "sm")}>
             Start tutorial
-            <ArrowRight className="size-4" aria-hidden="true" />
+            <ArrowRight className="size-3.5" aria-hidden="true" />
           </Link>
-          <button type="button" onClick={dismiss} className={buttonStyles("ghost", "md")}>
+          <button type="button" onClick={dismiss} className={buttonStyles("ghost", "sm")}>
             Maybe later
           </button>
         </div>

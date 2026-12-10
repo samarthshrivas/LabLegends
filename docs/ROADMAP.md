@@ -82,11 +82,13 @@
 Update `STATUS.md` after each implementation session. Do not mark a phase complete until its exit criteria are verified.
 
 ## Verification record — 2026-12-03
+- UI/UX, color-system (Carbon Slate dark & Daylight Lab Paper light OKLCH tokens), layout, and 12-stage 2D SVG upgrade executed (demo mode; `src/domain/**` and Supabase logic preserved).
 - `npm run lint` — clean.
 - `npm run typecheck` — clean.
 - `npm run test` — 22 files, 191 tests passed (28 new tests in `tests/unit/grant-response.test.ts` and `tests/unit/grant-route.test.ts`).
 - `npm run verify` — clean.
 - `npm run build` — successful; 17 static pages generated; `/api/rewards/grant` is dynamic.
+- Live Chrome DevTools verification — PASS across Desktop (`1440×900`, Dark & Light modes), Mobile (`390×844`), `/`, `/login`, `/student`, `/missions`, `/progress`, `/results/*`, `/tutorial`, `/teacher`, `/teacher/class/class-9b`, `/teacher/reports`, and all 12 `/lab/*` stages (including the redesigned editorial `/` Hero Exhibit + `Optics bench`, `Titration curve`, `Greenhouse signal`, and the `/lab/copper-electroplating-cell` ion-lane fix) with zero console errors/warnings and zero horizontal overflow.
 - Production smoke test — 14 demo-mode routes returned HTTP 200: `/`, `/login`, `/sign-up`, `/recover`, `/auth/auth-code-error`, `/student`, `/teacher`, `/missions`, `/tutorial`, `/offline`, `/manifest.webmanifest`, `/sw.js`, `/missions/satellite-went-dark`, `/lab/satellite-went-dark`.
 - Supabase — `grant_attempt_rewards` migration applied to the linked project as version `20261129150138`; `evaluations.total` and `mastery_threshold` widened to `numeric(5,2)`; unauthenticated `POST /api/rewards/grant` returned 401 with a safe error body.
 - Remaining — UI persistence cutover, a server-side evaluator writing `evaluations` rows, class-join RPC, rate limiting, automated RLS tests and trial/pilot validation are still pending; Biology remains pending subject review.

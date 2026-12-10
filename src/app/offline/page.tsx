@@ -7,7 +7,7 @@ import { buttonStyles } from "@/components/ui/button";
 export default function OfflinePage() {
   return (
     <main className="mx-auto flex min-h-[70vh] max-w-xl flex-col items-center justify-center gap-4 px-6 text-center">
-      <span className="grid size-14 place-items-center rounded-2xl border border-line bg-panel-soft text-primary">
+      <span className="grid size-12 place-items-center rounded-xl border border-line bg-panel-soft text-primary">
         <CloudOff className="size-6" aria-hidden="true" />
       </span>
       <p className="numeric text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-primary">Offline mode</p>

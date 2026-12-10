@@ -51,7 +51,7 @@ export default function TeacherPage() {
           const Icon = stat.icon;
           return (
             <div key={stat.label} className="panel flex items-start gap-3 p-4">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-primary/25 bg-primary-soft text-primary">
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-primary/25 bg-primary-soft text-primary">
                 <Icon className="size-4" aria-hidden="true" />
               </span>
               <div>
@@ -76,7 +76,7 @@ export default function TeacherPage() {
             <Link
               key={item.id}
               href={`/teacher/class/${item.id}`}
-              className="panel group space-y-4 p-5 transition-all hover:-translate-y-0.5 hover:border-line-strong hover:shadow-float"
+              className="panel group space-y-4 p-5 transition-colors hover:border-line-strong hover:bg-panel-strong/30"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -89,9 +89,9 @@ export default function TeacherPage() {
                 <Chip tone="neutral">{item.subjectFocus}</Chip>
                 <Chip tone="primary">{item.studentCount} students</Chip>
               </div>
-              <div className="space-y-3">
-                <Progress value={item.avgCompletion} label="Average completion" tone="primary" size="sm" showValue />
-                <Progress value={item.avgMastery} label="Average mastery" tone="gold" size="sm" showValue />
+              <div className="space-y-2.5">
+                <Progress value={item.avgCompletion} label="Average completion" tone="primary" size="sm" showValue valueSuffix="%" />
+                <Progress value={item.avgMastery} label="Average mastery" tone="gold" size="sm" showValue valueSuffix="%" />
               </div>
               <p className="flex items-center gap-1.5 border-t border-line pt-3 text-[0.6875rem] text-ink-faint">
                 <Clock className="size-3.5" aria-hidden="true" />
@@ -102,7 +102,7 @@ export default function TeacherPage() {
         </div>
       </section>
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr]">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <Panel className="p-5 sm:p-6">
           <PanelHeader
             eyebrow="Misconception watch"

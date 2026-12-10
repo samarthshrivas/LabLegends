@@ -66,21 +66,20 @@ export default function LoginPage() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[1fr_0.9fr]">
-      <div className="relative flex flex-col">
-        <div className="pointer-events-none absolute inset-0 starfield opacity-40" aria-hidden="true" />
-        <header className="relative container-page flex h-16 items-center justify-between">
+      <div className="flex flex-col">
+        <header className="container-page flex h-14 items-center justify-between">
           <BrandMark />
           <ThemeToggle />
         </header>
 
-        <main className="relative flex flex-1 items-center justify-center px-5 py-10 sm:px-8">
-          <div className="w-full max-w-md space-y-7">
-            <div className="space-y-2">
-              <p className="flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-primary">
+        <main className="flex flex-1 items-center justify-center px-5 py-6 sm:px-8">
+          <div className="w-full max-w-md space-y-5">
+            <div className="space-y-1.5">
+              <p className="flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-primary">
                 <Sparkles className="size-3.5" aria-hidden="true" />
                 Demo entry
               </p>
-              <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+              <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
                 Choose your workspace
               </h1>
               <p className="text-sm leading-relaxed text-ink-soft">
@@ -88,7 +87,7 @@ export default function LoginPage() {
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="panel space-y-5 p-5 sm:p-6" noValidate>
+            <form onSubmit={handleSubmit} className="panel space-y-4 p-5" noValidate>
               <fieldset>
                 <legend className="mb-2 text-sm font-medium text-ink">I am a…</legend>
                 <div className="grid gap-2 sm:grid-cols-2">
@@ -102,7 +101,7 @@ export default function LoginPage() {
                         aria-pressed={selected}
                         onClick={() => setRole(option.id)}
                         className={cn(
-                          "flex items-start gap-3 rounded-xl border p-3 text-left transition-colors",
+                          "flex items-start gap-2.5 rounded-lg border p-3 text-left transition-colors",
                           selected
                             ? "border-primary/50 bg-primary-soft"
                             : "border-line bg-panel-soft hover:border-line-strong",
@@ -110,7 +109,7 @@ export default function LoginPage() {
                       >
                         <span
                           className={cn(
-                            "grid size-8 shrink-0 place-items-center rounded-lg border",
+                            "grid size-8 shrink-0 place-items-center rounded-md border",
                             selected ? "border-primary/40 bg-primary/15 text-primary" : "border-line text-ink-faint",
                           )}
                         >
@@ -137,7 +136,7 @@ export default function LoginPage() {
                 }}
                 placeholder="e.g. Ava"
                 hint="A pseudonym is fine. Real student details are never collected."
-                autoComplete="nickname"
+                autoComplete="name"
               />
 
               {error ? (
@@ -175,7 +174,7 @@ export default function LoginPage() {
           </div>
         </main>
 
-        <footer className="relative container-page flex flex-wrap items-center justify-between gap-2 pb-6 text-xs text-ink-faint">
+        <footer className="container-page flex flex-wrap items-center justify-between gap-2 pb-5 text-xs text-ink-faint">
           <Link href="/" className="hover:text-ink">
             ← Back to overview
           </Link>
@@ -183,19 +182,17 @@ export default function LoginPage() {
         </footer>
       </div>
 
-      <aside className="relative hidden overflow-hidden border-l border-line bg-canvas-deep lg:block">
-        <div className="pointer-events-none absolute inset-0 grid-veil opacity-60" aria-hidden="true" />
-        <div className="pointer-events-none absolute left-1/2 top-1/3 size-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/10 blur-[110px]" aria-hidden="true" />
-        <div className="relative flex h-full flex-col justify-center gap-10 p-12 xl:p-16">
+      <aside className="hidden border-l border-line bg-canvas-deep lg:block">
+        <div className="flex h-full flex-col justify-center gap-8 p-12 xl:p-16">
           <div>
-            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-primary">
+            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-primary">
               The defining workflow
             </p>
-            <p className="mt-4 font-display text-3xl font-semibold leading-tight tracking-tight text-ink xl:text-4xl">
+            <p className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight text-ink">
               Observe → Question → Hypothesize → Experiment → Analyze → Reward → Observe
             </p>
           </div>
-          <ol className="space-y-4">
+          <ol className="space-y-3.5">
             {[
               "Change one variable. Hold another steady.",
               "Commit to a prediction before the decisive run.",
@@ -203,7 +200,7 @@ export default function LoginPage() {
               "Get criterion-level feedback, then retry freely.",
             ].map((item, index) => (
               <li key={item} className="flex items-start gap-3 text-sm text-ink-soft">
-                <span className="numeric grid size-7 shrink-0 place-items-center rounded-full border border-line bg-panel-soft text-[0.6875rem] text-primary">
+                <span className="numeric grid size-6 shrink-0 place-items-center rounded-md border border-line bg-panel text-[0.6875rem] text-primary">
                   0{index + 1}
                 </span>
                 {item}
@@ -211,8 +208,8 @@ export default function LoginPage() {
             ))}
           </ol>
           <p className="max-w-sm text-xs leading-relaxed text-ink-faint">
-            Simulations are idealised teaching models with documented assumptions. They are not measurements and
-            the prototype makes no claim of validated learning outcomes.
+            Simulations are idealised teaching models with documented assumptions. They are not measurements and the
+            prototype makes no claim of validated learning outcomes.
           </p>
         </div>
       </aside>

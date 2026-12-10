@@ -17,9 +17,8 @@ export function BrandMark({
       className={cn("group inline-flex items-center gap-2.5 rounded-lg", className)}
       aria-label="LabLegends home"
     >
-      <span className="relative grid size-9 place-items-center rounded-xl border border-primary/30 bg-primary-soft text-primary transition-colors group-hover:border-primary/60">
-        <FlaskConical className="size-[1.05rem]" aria-hidden="true" />
-        <span className="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]" />
+      <span className="grid size-8 place-items-center rounded-lg border border-primary/30 bg-primary-soft text-primary transition-colors group-hover:border-primary/60">
+        <FlaskConical className="size-4" aria-hidden="true" />
       </span>
       {compact ? null : (
         <span className="font-display text-[1.0625rem] font-semibold tracking-tight text-ink">

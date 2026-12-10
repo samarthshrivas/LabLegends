@@ -27,6 +27,20 @@
 - **Supabase-ready:** schema + RLS + Auth + session-aware routing; demo mode is the default.
 - **Server-authoritative rewards (new):** authenticated `POST /api/rewards/grant` calls a hardened `grant_attempt_rewards` RPC (idempotent, no client-supplied XP/score/user ID).
 
+## 🖼️ App preview
+
+<p align="center">
+  <a href="https://lablegends.samevibe.in">
+    <img src="public/icons/icon-512.png" alt="LabLegends app icon" width="160" />
+  </a>
+</p>
+
+<p align="center">
+  <strong>Try it live:</strong> <a href="https://lablegends.samevibe.in">lablegends.samevibe.in</a>
+</p>
+
+> Want screenshots in the repo? Add images under `public/screenshots/` (e.g. landing, lab, results) and reference them here — contributions welcome.
+
 ## Current status
 
 | Area | Status |

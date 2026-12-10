@@ -24,34 +24,37 @@ export function MiniBars({
 
   return (
     <div className={className}>
-      <div className="flex h-24 items-end gap-2" role="img" aria-label={label}>
+      <div className="grid grid-cols-7 gap-2" role="img" aria-label={label}>
         {data.map((datum) => {
-          const height = Math.max(4, (datum.value / max) * 100);
+          const pct = datum.value > 0 ? Math.max(12, Math.round((datum.value / max) * 100)) : 6;
           return (
-            <div key={datum.label} className="flex flex-1 flex-col items-center gap-1.5">
-              <span className="numeric text-[0.625rem] text-ink-faint">{datum.value > 0 ? datum.value : ""}</span>
-              <div className="flex w-full flex-1 items-end">
+            <div key={datum.label} className="flex flex-col items-center gap-1.5">
+              <span className="numeric text-[0.6875rem] leading-none text-ink-soft">
+                {datum.value > 0 ? datum.value : "0"}
+              </span>
+              <div
+                className="flex h-20 w-full items-end rounded-md bg-panel-strong/45 p-0.5"
+                title={`${datum.label}: ${datum.value} ${unit}`}
+              >
                 <div
                   className={cn(
-                    "w-full rounded-t-md transition-all duration-700 ease-soft",
-                    datum.value === 0 ? "bg-line" : toneClass,
-                    datum.muted && "opacity-40",
+                    "w-full rounded-[4px] transition-[height] duration-500 ease-soft",
+                    datum.value === 0 ? "min-h-[4px] bg-ink-faint/35" : toneClass,
+                    datum.muted && "opacity-45",
                   )}
-                  style={{ height: `${height}%` }}
+                  style={{ height: `${pct}%` }}
                 />
               </div>
+              <span className="text-[0.625rem] font-medium uppercase tracking-wider text-ink-faint">
+                {datum.label}
+              </span>
             </div>
           );
         })}
       </div>
-      <div className="mt-2 flex gap-2">
-        {data.map((datum) => (
-          <span key={datum.label} className="flex-1 text-center text-[0.625rem] uppercase tracking-wider text-ink-faint">
-            {datum.label}
-          </span>
-        ))}
-      </div>
-      <p className="sr-only">{label} measured in {unit}.</p>
+      <p className="sr-only">
+        {label} measured in {unit}.
+      </p>
     </div>
   );
 }

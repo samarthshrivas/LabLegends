@@ -6,21 +6,20 @@ import {
   BookOpen,
   ChartLine,
   CircleCheck,
-  Compass,
   Eye,
+  FileSpreadsheet,
   FlaskConical,
   Lightbulb,
   Repeat2,
-  RotateCcw,
   Search,
   ShieldCheck,
-  Sparkles,
   Target,
   Users,
 } from "lucide-react";
 import { BrandMark } from "@/components/layout/brand-mark";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { HeroConsole } from "@/components/marketing/hero-console";
+import { HeroExhibit } from "@/components/marketing/hero-exhibit";
+import { SubjectArtwork } from "@/components/marketing/subject-artwork";
 import { buttonStyles } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { SectionHeading } from "@/components/ui/section";
@@ -31,26 +30,86 @@ import type { Subject } from "@/types/domain";
 const SUBJECTS: Subject[] = ["physics", "chemistry", "biology"];
 
 const LOOP_STEPS = [
-  { n: "01", title: "Observe", body: "Read the telemetry and notice what is strange.", icon: Eye },
-  { n: "02", title: "Question", body: "Turn the anomaly into a question you can test.", icon: Search },
-  { n: "03", title: "Hypothesize", body: "Predict a direction and justify it before running.", icon: Lightbulb },
-  { n: "04", title: "Experiment", body: "Change one variable, hold another steady, run again.", icon: FlaskConical },
-  { n: "05", title: "Analyze", body: "Compare runs and cite the observation that decides it.", icon: ChartLine },
-  { n: "06", title: "Reward", body: "Earn XP and badges for reasoning quality, not speed.", icon: Award },
-  { n: "07", title: "Observe again", body: "A new clue opens the next mission in the story.", icon: Repeat2 },
+  {
+    n: "01",
+    phase: "Notice",
+    title: "Observe",
+    body: "Inspect the anomalous telemetry or lab specimen before touching a dial.",
+    icon: Eye,
+  },
+  {
+    n: "02",
+    phase: "Frame",
+    title: "Question",
+    body: "Isolate which variable could explain the discrepancy in the system.",
+    icon: Search,
+  },
+  {
+    n: "03",
+    phase: "Commit",
+    title: "Hypothesize",
+    body: "Write a testable prediction and mechanism before the Run button unlocks.",
+    icon: Lightbulb,
+  },
+  {
+    n: "04",
+    phase: "Test",
+    title: "Experiment",
+    body: "Change one variable while holding another steady across fair comparison runs.",
+    icon: FlaskConical,
+  },
+  {
+    n: "05",
+    phase: "Decide",
+    title: "Analyze",
+    body: "Compare logged trials and cite specific measured evidence to support your claim.",
+    icon: ChartLine,
+  },
+  {
+    n: "06",
+    phase: "Earn",
+    title: "Reward",
+    body: "Receive transparent criterion scores, XP, and badges for reasoning quality — never speed.",
+    icon: Award,
+  },
+  {
+    n: "07",
+    phase: "Continue",
+    title: "Observe again",
+    body: "Use the resolved clue or constructive feedback to retry freely or open the next lab.",
+    icon: Repeat2,
+  },
+];
+
+const RUBRIC_CRITERIA = [
+  { label: "Prediction clarity", weight: 20 },
+  { label: "Scientific justification", weight: 25 },
+  { label: "Experimental control", weight: 20 },
+  { label: "Evidence use", weight: 20 },
+  { label: "Conclusion & reflection", weight: 15 },
+];
+
+const TRACKED_MISCONCEPTIONS = [
+  "Changing two variables together",
+  "Confusing rate with capacity",
+  "Endpoint overshoot in titration",
+  "Omitting run values in claims",
 ];
 
 function SiteHeader() {
   return (
-    <header className="relative z-20 border-b border-line">
-      <div className="container-page flex h-16 items-center justify-between gap-4">
+    <header className="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur-md">
+      <div className="container-page flex h-14 items-center justify-between gap-4">
         <BrandMark />
         <nav aria-label="Marketing" className="hidden items-center gap-7 md:flex">
           <Link href="#how-it-works" className="text-sm text-ink-soft transition-colors hover:text-ink">
-            How it works
+            Method
           </Link>
           <Link href="#subjects" className="text-sm text-ink-soft transition-colors hover:text-ink">
             Subjects
+          </Link>
+          <Link href="#reasoning" className="text-sm text-ink-soft transition-colors hover:text-ink">
+            Reasoning
           </Link>
           <Link href="#teachers" className="text-sm text-ink-soft transition-colors hover:text-ink">
             For teachers
@@ -58,12 +117,9 @@ function SiteHeader() {
         </nav>
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Link href="/login" className={buttonStyles("primary", "sm", "hidden sm:inline-flex")}>
-            Enter the lab
+          <Link href="/login" className={buttonStyles("primary", "sm")}>
+            Enter lab
             <ArrowRight className="size-3.5" aria-hidden="true" />
-          </Link>
-          <Link href="/login" className={buttonStyles("primary", "sm", "sm:hidden")}>
-            Enter
           </Link>
         </div>
       </div>
@@ -73,74 +129,78 @@ function SiteHeader() {
 
 function Hero() {
   return (
-    <section className="relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 starfield opacity-60" aria-hidden="true" />
-      <div className="pointer-events-none absolute inset-0 grid-veil opacity-70" aria-hidden="true" />
-      <div className="pointer-events-none absolute left-1/2 top-[-18rem] size-[42rem] -translate-x-1/2 rounded-full bg-primary/10 blur-[120px]" aria-hidden="true" />
-      <div className="pointer-events-none absolute right-[-10rem] top-40 size-[28rem] rounded-full bg-accent/10 blur-[120px]" aria-hidden="true" />
-
-      <div className="container-page relative grid gap-12 py-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16 lg:py-24">
-        <div className="animate-rise space-y-7">
-          <Chip tone="primary" className="w-fit">
-            <Sparkles className="size-3" aria-hidden="true" />
+    <section className="relative border-b border-line bg-canvas">
+      <div className="container-page grid gap-10 py-12 lg:grid-cols-[0.88fr_1.12fr] lg:items-center lg:gap-12 lg:py-16">
+        <div className="animate-rise space-y-6">
+          <div className="inline-flex items-center gap-2 rounded-md border border-line bg-panel px-2.5 py-1 text-xs font-medium text-ink-soft">
+            <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
             Grades 6–12 · Physics · Chemistry · Biology
-          </Chip>
+          </div>
 
-          <h1 className="max-w-3xl text-[2.6rem] font-semibold leading-[1.05] tracking-[-0.035em] text-ink sm:text-6xl lg:text-[4.25rem]">
-            Science is a mystery.
-            <br />
-            <span className="text-gradient">Solve it.</span>
+          <h1 className="max-w-xl text-4xl font-semibold leading-[1.06] tracking-[-0.032em] text-ink sm:text-5xl lg:text-[3.35rem]">
+            Science is a mystery.{" "}
+            <span className="block text-primary">Solve it with evidence.</span>
           </h1>
 
-          <p className="max-w-xl text-base leading-relaxed text-ink-soft sm:text-lg">
-            LabLegends turns students into investigators. They manipulate virtual experiments, commit to a
-            hypothesis, defend it with evidence, and earn rewards for the quality of their reasoning — not for
+          <p className="max-w-lg text-base leading-relaxed text-ink-soft">
+            LabLegends turns learners into investigators. Test real physical and chemical variables on interactive
+            instruments, commit to a hypothesis before running, and earn credit for scientific reasoning — never for
             guessing fast.
           </p>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <Link href="/login" className={buttonStyles("primary", "lg")}>
               Start investigating
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
             <Link href="/missions" className={buttonStyles("outline", "lg")}>
-              Browse missions
+              Browse 12 missions
               <ArrowUpRight className="size-4" aria-hidden="true" />
             </Link>
             <Link href="/tutorial" className={buttonStyles("ghost", "lg")}>
               <BookOpen className="size-4" aria-hidden="true" />
-              How it works
+              3-min guide
             </Link>
           </div>
 
           <p className="flex items-center gap-2 text-xs text-ink-faint">
-            <ShieldCheck className="size-3.5 text-positive" aria-hidden="true" />
-            Demo mode needs no account. All data is synthetic and stays in your browser.
+            <ShieldCheck className="size-3.5 shrink-0 text-positive" aria-hidden="true" />
+            Demo mode requires no account. All learner profiles and records are synthetic and stored locally.
           </p>
         </div>
 
-        <div className="animate-rise [animation-delay:120ms]">
-          <HeroConsole />
+        <div className="animate-rise">
+          <HeroExhibit />
         </div>
       </div>
     </section>
   );
 }
 
-function StatsStrip() {
-  const stats = [
-    { value: "3", label: "science subjects" },
-    { value: "∞", label: "retries, no penalty" },
-    { value: "0", label: "speed bonuses" },
-    { value: "5", label: "reasoning criteria" },
+function PrincipleStrip() {
+  const principles = [
+    {
+      index: "12 LABS",
+      text: "Deterministic 2D simulations across Physics, Chemistry & Biology.",
+    },
+    {
+      index: "FAIR TESTS",
+      text: "Hypotheses lock in before runs; zero speed bonuses ever awarded.",
+    },
+    {
+      index: "FREE RETRIES",
+      text: "Progressive hints and unlimited attempts never reduce XP.",
+    },
   ];
   return (
-    <section className="border-y border-line bg-panel-soft/40">
-      <div className="container-page grid grid-cols-2 gap-y-6 py-8 sm:grid-cols-4">
-        {stats.map((stat) => (
-          <div key={stat.label} className="text-center sm:text-left">
-            <p className="numeric text-2xl font-semibold text-primary sm:text-3xl">{stat.value}</p>
-            <p className="mt-1 text-xs uppercase tracking-[0.12em] text-ink-faint">{stat.label}</p>
+    <section className="border-b border-line bg-panel-soft/45">
+      <div className="container-page grid divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0">
+        {principles.map((item) => (
+          <div key={item.index} className="flex items-baseline gap-3 py-4 md:px-6 md:first:pl-0 md:last:pr-0">
+            <span className="numeric shrink-0 text-[0.6875rem] font-semibold tracking-[0.14em] text-primary">
+              {item.index}
+            </span>
+            <p className="text-xs leading-relaxed text-ink-soft">{item.text}</p>
           </div>
         ))}
       </div>
@@ -150,83 +210,133 @@ function StatsStrip() {
 
 function LoopSection() {
   return (
-    <section id="how-it-works" className="container-page scroll-mt-20 py-20 lg:py-28">
-      <SectionHeading
-        eyebrow="The learning loop"
-        title="One investigation, seven deliberate moves"
-        description="Every mission follows the same scientific arc. The interface keeps students inside it — so the habit becomes automatic."
-      />
-      <ol className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {LOOP_STEPS.map((step) => {
-          const Icon = step.icon;
-          return (
-            <li
-              key={step.n}
-              className="panel group relative overflow-hidden p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-line-strong"
-            >
-              <span className="numeric absolute right-4 top-3 text-4xl font-semibold text-line-strong/60">
-                {step.n}
-              </span>
-              <span className="grid size-10 place-items-center rounded-xl border border-primary/25 bg-primary-soft text-primary">
-                <Icon className="size-[1.1rem]" aria-hidden="true" />
-              </span>
-              <h3 className="mt-4 text-base font-semibold text-ink">{step.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{step.body}</p>
-            </li>
-          );
-        })}
-        <li className="panel flex flex-col justify-center border-primary/30 bg-primary-soft/40 p-5">
-          <RotateCcw className="size-5 text-primary" aria-hidden="true" />
-          <p className="mt-3 text-sm font-medium text-ink">Then the loop begins again.</p>
-          <p className="mt-1 text-xs leading-relaxed text-ink-soft">
-            Each completed mission unlocks a new clue — and a new question.
-          </p>
-        </li>
-      </ol>
+    <section id="how-it-works" className="container-page scroll-mt-20 py-16 lg:py-22">
+      <div className="grid gap-10 lg:grid-cols-[0.84fr_1.16fr] lg:gap-14">
+        <div className="space-y-6 lg:sticky lg:top-20 lg:self-start">
+          <SectionHeading
+            eyebrow="The learning loop"
+            title="Seven deliberate moves per investigation"
+            description="Every mission enforces the same sequence so fair-testing and citing evidence become automatic habits rather than test-prep tricks."
+          />
+
+          <div className="panel space-y-3 p-4 sm:p-5">
+            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-primary">
+              Defining sequence
+            </p>
+            <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-ink">
+              {["Observe", "Question", "Hypothesize", "Experiment", "Analyze", "Reward", "Observe"].map((move, idx) => (
+                <span key={`${move}-${idx}`} className="inline-flex items-center gap-1.5">
+                  <span className="rounded-md border border-line bg-panel-soft px-2 py-0.5 text-ink-soft">
+                    {move}
+                  </span>
+                  {idx < 6 ? <span className="text-ink-faint">→</span> : null}
+                </span>
+              ))}
+            </div>
+            <p className="text-xs leading-relaxed text-ink-faint">
+              Run controls remain gated until Step 03 (Hypothesize) records both a testable prediction and a reason.
+            </p>
+          </div>
+        </div>
+
+        <ol className="divide-y divide-line border-y border-line">
+          {LOOP_STEPS.map((step) => {
+            const Icon = step.icon;
+            return (
+              <li
+                key={step.n}
+                className="flex flex-col gap-3 py-4 transition-colors sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:py-4.5"
+              >
+                <div className="flex items-start gap-3.5 sm:items-center">
+                  <span className="numeric w-7 shrink-0 text-xs font-semibold text-ink-faint">{step.n}</span>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-primary/25 bg-primary-soft text-primary">
+                    <Icon className="size-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-semibold text-ink">{step.title}</h3>
+                    <p className="mt-0.5 text-xs leading-relaxed text-ink-soft sm:text-sm">{step.body}</p>
+                  </div>
+                </div>
+                <span className="numeric ml-10 shrink-0 self-start rounded-md border border-line bg-panel-soft px-2 py-0.5 text-[0.6875rem] font-medium uppercase tracking-[0.1em] text-ink-faint sm:ml-0 sm:self-center">
+                  {step.phase}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
     </section>
   );
 }
 
 function SubjectsSection() {
   return (
-    <section id="subjects" className="scroll-mt-20 border-y border-line bg-panel-soft/30">
-      <div className="container-page py-20 lg:py-28">
+    <section id="subjects" className="scroll-mt-20 border-y border-line bg-panel-soft/40">
+      <div className="container-page py-16 lg:py-22">
         <SectionHeading
           eyebrow="Three labs, one method"
-          title="Pick a subject. Keep the reasoning."
-          description="Each lab has its own visual identity and model, but the same fair-testing workflow and transparent rubric."
+          title="Pick a discipline. Keep the reasoning."
+          description="Four interactive 2D investigations in Physics, Chemistry, and Biology — documented models, calibrated instruments, and shared scoring standards."
           action={
             <Link href="/missions" className={buttonStyles("outline", "md")}>
-              See all missions
+              See all 12 missions
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           }
         />
 
-        <div className="mt-10 grid gap-4 lg:grid-cols-3">
+        <div className="mt-8 grid gap-5 lg:grid-cols-3">
           {SUBJECTS.map((subject) => {
             const meta = SUBJECT_META[subject];
-            const count = MISSIONS.filter((mission) => mission.subject === subject).length;
+            const subjectMissions = MISSIONS.filter((mission) => mission.subject === subject);
+            const featured = subjectMissions.slice(0, 2);
+            const hasPendingReview = subjectMissions.some((m) => m.reviewStatus === "pending-subject-review");
+
             return (
               <Link
                 key={subject}
                 href="/missions"
-                className="panel group flex flex-col gap-4 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-line-strong hover:shadow-float"
+                className="panel group flex flex-col gap-4 p-4 transition-colors hover:border-line-strong hover:bg-panel-strong/25 sm:p-5"
               >
+                <SubjectArtwork subject={subject} />
+
                 <div className="flex items-start justify-between gap-3">
-                  <SubjectIcon subject={subject} size="lg" />
-                  <ArrowUpRight className="size-4 text-ink-faint transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
+                  <div className="flex items-center gap-2.5">
+                    <SubjectIcon subject={subject} size="md" />
+                    <div>
+                      <h3 className="text-base font-semibold text-ink">{meta.label}</h3>
+                      <p className="text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-ink-faint">
+                        {meta.tagline}
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowUpRight
+                    className="size-4 shrink-0 text-ink-faint transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"
+                    aria-hidden="true"
+                  />
                 </div>
-                <div>
-                  <h3 className="text-xl font-semibold text-ink">{meta.label}</h3>
-                  <p className="mt-0.5 text-xs font-medium uppercase tracking-[0.12em] text-ink-faint">
-                    {meta.tagline}
-                  </p>
-                  <p className="mt-3 text-sm leading-relaxed text-ink-soft">{meta.blurb}</p>
+
+                <p className="text-sm leading-relaxed text-ink-soft">{meta.blurb}</p>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {featured.map((mission) => (
+                    <span
+                      key={mission.id}
+                      className="rounded-md border border-line bg-panel-soft px-2 py-0.5 text-[0.6875rem] text-ink-soft"
+                    >
+                      {mission.title}
+                    </span>
+                  ))}
+                  {hasPendingReview ? (
+                    <span className="rounded-md border border-gold/30 bg-gold-soft px-2 py-0.5 text-[0.6875rem] text-gold">
+                      Pending review
+                    </span>
+                  ) : null}
                 </div>
-                <div className="mt-auto flex items-center justify-between border-t border-line pt-4 text-xs text-ink-faint">
-                  <span>{count} playable mission{count === 1 ? "" : "s"}</span>
-                  <span className="font-medium text-ink-soft">Open catalogue →</span>
+
+                <div className="mt-auto flex items-center justify-between border-t border-line pt-3.5 text-xs text-ink-faint">
+                  <span className="numeric">{subjectMissions.length} playable labs</span>
+                  <span className="font-medium text-primary">Explore {meta.label.toLowerCase()} →</span>
                 </div>
               </Link>
             );
@@ -234,11 +344,13 @@ function SubjectsSection() {
         </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium uppercase tracking-[0.12em] text-ink-faint">In development</span>
+          <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-ink-faint">
+            Planned next
+          </span>
           {UPCOMING_MISSIONS.map((mission) => (
             <span
               key={mission.id}
-              className="rounded-full border border-line bg-panel-soft px-3 py-1.5 text-xs text-ink-faint"
+              className="rounded-md border border-line bg-panel px-2.5 py-1 text-xs text-ink-faint"
               title={mission.teaser}
             >
               {mission.title}
@@ -251,63 +363,66 @@ function SubjectsSection() {
 }
 
 function ReasoningSection() {
-  const criteria = [
-    { label: "Prediction clarity", weight: "20%" },
-    { label: "Scientific justification", weight: "25%" },
-    { label: "Experimental control", weight: "20%" },
-    { label: "Evidence use", weight: "20%" },
-    { label: "Conclusion & reflection", weight: "15%" },
-  ];
-
   return (
-    <section className="container-page py-20 lg:py-28">
-      <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
+    <section id="reasoning" className="container-page scroll-mt-20 py-16 lg:py-22">
+      <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-14">
         <div className="space-y-5">
           <SectionHeading
             eyebrow="Reasoning over guessing"
-            title="A correct answer is not the same as a good investigation"
-            description="Feedback is deterministic, criterion by criterion. Students see what they did well and one concrete next step — never a shame label."
+            title="A lucky guess is not a scientific investigation"
+            description="Deterministic rule evaluation scores each criterion transparently. Learners see why a method worked and one actionable improvement for their next attempt."
           />
           <ul className="space-y-3">
-            <li className="flex gap-3 text-sm text-ink-soft">
+            <li className="flex gap-2.5 text-sm text-ink-soft">
               <CircleCheck className="mt-0.5 size-4 shrink-0 text-positive" aria-hidden="true" />
-              A wrong-but-testable prediction never loses points for being wrong.
+              A wrong-but-testable prediction keeps full marks when backed by controlled trials.
             </li>
-            <li className="flex gap-3 text-sm text-ink-soft">
+            <li className="flex gap-2.5 text-sm text-ink-soft">
               <CircleCheck className="mt-0.5 size-4 shrink-0 text-positive" aria-hidden="true" />
-              A lucky correct guess with no evidence cannot earn full marks.
+              Guessing the answer without citing logged evidence cannot pass the rubric.
             </li>
-            <li className="flex gap-3 text-sm text-ink-soft">
+            <li className="flex gap-2.5 text-sm text-ink-soft">
               <CircleCheck className="mt-0.5 size-4 shrink-0 text-positive" aria-hidden="true" />
-              Retries and hints are recorded for learning, never punished.
+              Progressive hints and unlimited retries never reduce earned XP.
             </li>
           </ul>
         </div>
 
-        <div className="panel p-5 sm:p-6">
-          <div className="flex items-center justify-between gap-3 border-b border-line pb-4">
+        <div className="panel overflow-hidden">
+          <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
             <div className="flex items-center gap-2">
               <Target className="size-4 text-primary" aria-hidden="true" />
-              <span className="text-sm font-semibold text-ink">Rubric breakdown</span>
+              <span className="text-sm font-semibold text-ink">Evaluation specimen · Deterministic rubric</span>
             </div>
-            <Chip tone="neutral">Version 1.0</Chip>
+            <Chip tone="positive">Fair test verified</Chip>
           </div>
-          <ul className="mt-4 space-y-3">
-            {criteria.map((criterion) => (
-              <li key={criterion.label} className="flex items-center justify-between gap-4">
-                <span className="text-sm text-ink-soft">{criterion.label}</span>
-                <span className="numeric text-xs font-medium text-primary">{criterion.weight}</span>
-              </li>
+
+          <div className="space-y-3.5 p-5">
+            {RUBRIC_CRITERIA.map((criterion) => (
+              <div key={criterion.label} className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-medium text-ink-soft">{criterion.label}</span>
+                  <span className="numeric font-semibold text-primary">{criterion.weight}%</span>
+                </div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-panel-strong">
+                  <div
+                    className="h-full rounded-full bg-primary"
+                    style={{ width: `${criterion.weight * 3.4}%` }}
+                    aria-hidden="true"
+                  />
+                </div>
+              </div>
             ))}
-          </ul>
-          <div className="mt-5 rounded-xl border border-primary/25 bg-primary-soft/50 p-4">
-            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-primary">
-              Example feedback
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-ink">
-              “You held voltage at 12 V while changing resistance — that is a fair test. Next, quote one current
-              value from your run history to support the claim.”
-            </p>
+
+            <div className="mt-2 rounded-lg border border-primary/25 bg-primary-soft/55 p-3.5">
+              <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-primary">
+                Constructive rule feedback
+              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-ink sm:text-sm">
+                “You held voltage at 12 V while changing resistance — that is a fair test. Next, quote one current value
+                from your run history to support the claim.”
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -317,35 +432,59 @@ function ReasoningSection() {
 
 function TeacherSection() {
   return (
-    <section id="teachers" className="scroll-mt-20 border-y border-line bg-panel-soft/30">
-      <div className="container-page grid gap-10 py-20 lg:grid-cols-[1fr_1fr] lg:items-center lg:py-24">
+    <section id="teachers" className="scroll-mt-20 border-t border-line bg-panel-soft/40">
+      <div className="container-page grid gap-10 py-16 lg:grid-cols-2 lg:items-center lg:gap-14 lg:py-20">
         <div className="space-y-5">
           <SectionHeading
             eyebrow="For teachers"
             title="See the thinking, not just the score"
-            description="Class views surface completion, mastery and common misconceptions. Student-level detail is restricted to classes you own."
+            description="Class analytics highlight completion, reasoning mastery across criteria, and recurring misconceptions using synthetic demo cohorts."
           />
           <Link href="/teacher" className={buttonStyles("primary", "md")}>
             Open teacher demo
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {[
-            { icon: Users, label: "Class overview", value: "3 classes · 71 learners" },
-            { icon: ChartLine, label: "Average mastery", value: "68%" },
-            { icon: Compass, label: "Misconception trends", value: "5 tracked patterns" },
-            { icon: Award, label: "Exportable reports", value: "CSV, aggregate-first" },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <div key={item.label} className="panel p-4">
-                <Icon className="size-4 text-accent" aria-hidden="true" />
-                <p className="mt-3 text-xs uppercase tracking-[0.12em] text-ink-faint">{item.label}</p>
-                <p className="mt-1 text-sm font-medium text-ink">{item.value}</p>
+
+        <div className="panel overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3.5">
+            <div className="flex items-center gap-2 text-xs font-medium text-ink-soft">
+              <Users className="size-4 text-primary" aria-hidden="true" />
+              <span>Synthetic demo cohort · 3 classes · 71 learners</span>
+            </div>
+            <span className="inline-flex items-center gap-1 rounded-md border border-line bg-panel-soft px-2 py-0.5 text-[0.6875rem] text-ink-faint">
+              <FileSpreadsheet className="size-3" aria-hidden="true" />
+              CSV export
+            </span>
+          </div>
+
+          <div className="space-y-4 p-5">
+            <div>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-xs font-medium text-ink-soft">Average cohort reasoning mastery</span>
+                <span className="numeric text-xl font-semibold text-ink">68%</span>
               </div>
-            );
-          })}
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-panel-strong">
+                <div className="h-full w-[68%] rounded-full bg-positive" aria-hidden="true" />
+              </div>
+            </div>
+
+            <div className="border-t border-line pt-4">
+              <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-ink-faint">
+                Tracked misconception patterns
+              </p>
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {TRACKED_MISCONCEPTIONS.map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-md border border-line bg-panel-soft px-2.5 py-1 text-xs text-ink-soft"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -354,14 +493,14 @@ function TeacherSection() {
 
 function SiteFooter() {
   return (
-    <footer className="border-t border-line">
-      <div className="container-page flex flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between">
+    <footer className="border-t border-line bg-canvas-deep">
+      <div className="container-page flex flex-col gap-4 py-7 sm:flex-row sm:items-center sm:justify-between">
         <BrandMark />
         <p className="max-w-xl text-xs leading-relaxed text-ink-faint">
-          Prototype build. Simulations are idealised teaching models; no validated learning outcomes,
-          certification or patent approval is claimed. All demo people and data are synthetic.
+          Prototype build. Simulations are idealised teaching models; no validated learning outcomes, certification, or
+          patent approval is claimed. All demo people and data are synthetic.
         </p>
-        <Link href="/login" className="text-xs font-medium text-ink-soft hover:text-ink">
+        <Link href="/login" className="shrink-0 text-xs font-medium text-primary hover:underline">
           Enter demo →
         </Link>
       </div>
@@ -375,7 +514,7 @@ export default function HomePage() {
       <SiteHeader />
       <main className="flex-1">
         <Hero />
-        <StatsStrip />
+        <PrincipleStrip />
         <LoopSection />
         <SubjectsSection />
         <ReasoningSection />

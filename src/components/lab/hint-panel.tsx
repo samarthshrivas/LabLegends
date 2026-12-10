@@ -26,7 +26,7 @@ export function HintPanel({
       />
       <div className="mt-4 space-y-3">
         {revealed.map((hint, index) => (
-          <div key={hint.id} className="rounded-xl border border-gold/25 bg-gold-soft/30 p-3.5">
+          <div key={hint.id} className="rounded-lg border border-gold/25 bg-gold-soft/40 p-3">
             <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-gold">
               <Lightbulb className="size-3.5" aria-hidden="true" />
               Hint {index + 1} · {hint.title}

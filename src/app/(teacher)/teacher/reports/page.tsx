@@ -78,8 +78,8 @@ export default function ReportsPage() {
         </p>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
-        <Panel className="p-5 sm:p-6">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <Panel className="min-w-0 p-5 sm:p-6">
           <PanelHeader
             eyebrow="Rubric signal"
             title="Where reasoning is strongest"
@@ -135,7 +135,7 @@ export default function ReportsPage() {
         </div>
       </div>
 
-      <Panel className="p-5 sm:p-6">
+      <Panel className="min-w-0 p-5 sm:p-6">
         <PanelHeader eyebrow="Misconceptions" title="Trend detail" description="Direction is relative to the previous demo cohort snapshot." />
         <div className="mt-5 overflow-x-auto">
           <table className="w-full min-w-[560px] border-collapse text-left text-xs">

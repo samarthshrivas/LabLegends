@@ -4,11 +4,11 @@
 A premium science-adventure interface: curious, immersive and playful, but credible enough for schools. Avoid a generic admin template or a noisy arcade aesthetic.
 
 ## Visual language
-- Dark midnight/navy base for the mission/lab environment, with restrained electric cyan, violet and warm amber accents.
-- Light, high-contrast alternative theme for classroom and accessibility use.
-- Use clear typography, strong hierarchy, generous spacing and readable scientific units.
+- Carbon Slate OKLCH dark instrument theme paired with Daylight Lab Paper OKLCH light theme (`--bg`, `--panel`, `--panel-strong`, `--stage-surface`), hairline borders, and zero neon blur orbs or starfield noise.
+- Restrained subject accents: Physics cyan, Chemistry amber-gold, Biology emerald, and primary clinical cyan (`--primary`).
+- Use clear typography (`Space Grotesk`, `Inter`, `JetBrains Mono` tabular numerals), strong hierarchy, refined `8px`/`12px`/`16px` radii, and readable scientific Unicode units.
 - Use cards for mission discovery, but keep the active lab workspace focused and uncluttered.
-- Use subtle motion only when it explains state; respect reduced-motion settings.
+- Use subtle motion only when it explains state; respect reduced-motion settings (`prefers-reduced-motion`).
 
 ## Key screens
 ### Student home
@@ -24,13 +24,11 @@ A premium science-adventure interface: curious, immersive and playful, but credi
 - A visible note that the experiment is simulated.
 
 ### Lab workspace
-- Main experiment scene or schematic.
-- Variable controls with units and ranges.
-- Run/reset controls.
-- Observation panel and run history.
-- Hypothesis/justification panel, visible before decisive run.
-- Evidence comparison and hint panel.
-- Keep critical controls usable on mobile; use stacked layout at narrow widths.
+- Interactive 2D SVG apparatus (`viewBox="0 0 560 270"`) with theme-tokenized materials/liquids and a separate HTML Stage Toolbar for guidance tips and quick steppers.
+- Variable controls with keyboard-accessible sliders, `-`/`+` steppers, and validated numeric inputs.
+- Run/reset controls paired with a tabbed Analysis deck (`Readings` | `Curve` | `Log`) on desktop.
+- Hypothesis/justification panel, visible before decisive run, with mobile `Notebook` | `Apparatus` | `Data` tab switching so learners can reach Hypothesis before run controls at narrow widths.
+- Evidence comparison and progressive hint panel.
 
 ### Results
 - Mission status and reasoning score breakdown.
@@ -54,10 +52,11 @@ A premium science-adventure interface: curious, immersive and playful, but credi
 - Captions/transcripts for any audio.
 - Minimum readable contrast and visible focus.
 
-## Implementation status — 2026-11-27
-- [x] Dark/light themes, mission cards, focused lab workspace and responsive stacked layouts.
-- [x] Student home, mission briefing, lab, results, progress and teacher screens.
-- [x] Keyboard-accessible stage hotspots, sliders with numeric inputs, visible focus styles, reduced-motion CSS and offline indicator.
+## Implementation status — 2026-12-03
+- [x] Carbon Slate dark & Lab Paper light OKLCH themes, mission cards, split lab workbench, role-aware sidebar profile, and mobile (`390×844`) responsive layouts.
+- [x] Multi-subject interactive Hero Exhibit on `/` (`Optics bench`, `Titration curve`, `Greenhouse signal`), editorial Learning Loop & Subject SVG artwork, plus 12 interactive 2D SVG experiment stages with non-overlapping HUD/toolbars and calibrated visual cues.
+- [x] Student home, mission briefing, lab, results, progress and teacher screens (with mobile-safe roster table cells).
+- [x] Keyboard-accessible stage hotspots, sliders with `id`/`name` numeric inputs, visible focus styles, reduced-motion CSS and offline indicator.
 - [x] First-timer tutorial with guided entry points.
-- [ ] Formal contrast audit, screen-reader pass and low-end device performance pass.
+- [ ] Formal screen-reader pass and low-end device performance pass.
 - [ ] Audio captions/transcripts are not applicable yet because the MVP has no audio.

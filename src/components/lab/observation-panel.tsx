@@ -25,13 +25,13 @@ export function ObservationPanel({
   return (
     <div className="space-y-3">
       {observations.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line px-4 py-8 text-center text-sm text-ink-faint">
+        <p className="rounded-lg border border-dashed border-line px-4 py-8 text-center text-sm text-ink-faint">
           {emptyLabel}
         </p>
       ) : (
-        <dl className="grid gap-2 sm:grid-cols-2">
+        <dl className="grid gap-2.5 sm:grid-cols-2">
           {observations.map((observation) => (
-            <div key={observation.id} className="rounded-xl border border-line bg-panel-soft p-3">
+            <div key={observation.id} className="rounded-lg border border-line bg-panel-soft p-3">
               <dt className="text-[0.6875rem] font-medium uppercase tracking-[0.1em] text-ink-faint">
                 {observation.label}
               </dt>
@@ -43,14 +43,14 @@ export function ObservationPanel({
       )}
 
       {explanation ? (
-        <div className="flex gap-2.5 rounded-xl border border-primary/25 bg-primary-soft/40 p-3.5">
+        <div className="flex gap-2.5 rounded-lg border border-primary/25 bg-primary-soft/50 p-3">
           <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
           <p className="text-xs leading-relaxed text-ink-soft">{explanation}</p>
         </div>
       ) : null}
 
       {warnings.map((warning) => (
-        <div key={warning} className="flex gap-2.5 rounded-xl border border-gold/25 bg-gold-soft/40 p-3.5">
+        <div key={warning} className="flex gap-2.5 rounded-lg border border-gold/25 bg-gold-soft/50 p-3">
           <Octagon className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
           <p className="text-xs leading-relaxed text-ink-soft">{warning}</p>
         </div>

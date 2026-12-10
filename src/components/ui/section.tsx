@@ -27,8 +27,7 @@ export function SectionHeading({
     >
       <div className={cn("space-y-2", align === "center" && "max-w-2xl")}>
         {eyebrow ? (
-          <p className="flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-primary">
-            <span aria-hidden="true" className="h-px w-6 bg-primary/60" />
+          <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-primary">
             {eyebrow}
           </p>
         ) : null}
@@ -96,11 +95,11 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-line-strong px-6 py-14 text-center",
+        "flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-line-strong px-6 py-12 text-center",
         className,
       )}
     >
-      <span className="grid size-12 place-items-center rounded-2xl border border-line bg-panel-soft text-ink-faint">
+      <span className="grid size-11 place-items-center rounded-lg border border-line bg-panel-soft text-ink-faint">
         <Icon className="size-5" aria-hidden="true" />
       </span>
       <h3 className="text-base font-semibold text-ink">{title}</h3>

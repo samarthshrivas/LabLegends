@@ -1,21 +1,35 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
-import { clamp, formatValue } from "@/lib/utils";
-import type { ExperimentRun, ParameterSpec } from "@/types/domain";
-import { OHMS_LAW_MODEL_ID } from "@/domain/experiments/physics/ohms-law";
+import { formatValue } from "@/lib/utils";
+import { calculateCurrent, OHMS_LAW_MODEL_ID } from "@/domain/experiments/physics/ohms-law";
 import { NEWTONS_SECOND_LAW_MODEL_ID } from "@/domain/experiments/physics/newtons-second-law";
 import { PROJECTILE_MOTION_MODEL_ID } from "@/domain/experiments/physics/projectile-motion";
 import { REFLECTION_MODEL_ID } from "@/domain/experiments/physics/reflection-of-light";
-import { DILUTION_MODEL_ID } from "@/domain/experiments/chemistry/dilution";
+import {
+  calculateDilutedConcentration,
+  DILUTION_MODEL_ID,
+} from "@/domain/experiments/chemistry/dilution";
 import { TITRATION_MODEL_ID } from "@/domain/experiments/chemistry/acid-base-titration";
 import { REACTION_RATE_MODEL_ID } from "@/domain/experiments/chemistry/reaction-rate";
 import { ELECTROLYSIS_MODEL_ID } from "@/domain/experiments/chemistry/electrolysis";
-import { PHOTOSYNTHESIS_MODEL_ID } from "@/domain/experiments/biology/photosynthesis";
+import {
+  limitingFactor,
+  PHOTOSYNTHESIS_MODEL_ID,
+  relativeRate,
+} from "@/domain/experiments/biology/photosynthesis";
 import { OSMOSIS_MODEL_ID } from "@/domain/experiments/biology/osmosis";
 import { HEART_CIRCULATION_MODEL_ID } from "@/domain/experiments/biology/heart-circulation";
 import { GENETICS_MODEL_ID } from "@/domain/experiments/biology/mendelian-genetics";
+import {
+  bumpParameter,
+  InteractiveGroup,
+  PlusBadge,
+  StageDefs,
+  StageGrid,
+  StageToolbar,
+  type StageProps,
+} from "./stages/shared";
 import {
   NewtonsLawStage,
   ProjectileMotionStage,
@@ -32,366 +46,598 @@ import {
   OsmosisStage,
 } from "./stages/biology-stages";
 
-interface StageProps {
-  parameters: Record<string, number>;
-  observations: { id: string; value: number | string; unit?: string }[];
-  specs?: ParameterSpec[];
-  runs?: ExperimentRun[];
-  onParameterChange?: (id: string, value: number) => void;
-}
+/* -------------------------------------------------------------------------- */
+/* Ohm's Law — Closed DC Circuit, Thermal Load & Precision Bench Ammeter      */
+/* -------------------------------------------------------------------------- */
 
-function observation(observations: StageProps["observations"], id: string): string {
-  const found = observations.find((item) => item.id === id);
-  if (!found) return "—";
-  return `${formatValue(Number(found.value), 2)} ${found.unit ?? ""}`.trim();
-}
-
-function InteractiveGroup({
-  label,
-  onActivate,
-  children,
-}: {
-  label: string;
-  onActivate: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <g
-      className="stage-hotspot"
-      role="button"
-      tabIndex={0}
-      aria-label={label}
-      onClick={onActivate}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          onActivate();
-        }
-      }}
-    >
-      <title>{label}</title>
-      {children}
-    </g>
-  );
-}
-
-function PlusBadge({ x, y }: { x: number; y: number }) {
-  return (
-    <g className="stage-bob">
-      <circle className="stage-hotspot-ring" cx={x} cy={y} r="11" fill="var(--canvas-deep)" stroke="var(--gold)" strokeOpacity="0.6" strokeDasharray="3 3" />
-      <circle cx={x} cy={y} r="7.5" fill="var(--gold)" />
-      <text x={x} y={y + 3.5} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--gold-ink)">
-        +
-      </text>
-    </g>
-  );
-}
-
-function StageGrid() {
-  return (
-    <g stroke="var(--line)" strokeWidth="1" strokeDasharray="2 7">
-      {[40, 80, 120, 160, 200].map((y) => (
-        <line key={y} x1="0" y1={y} x2="520" y2={y} />
-      ))}
-    </g>
-  );
-}
-
-function StageTip({ text }: { text: string }) {
-  return (
-    <text x="12" y="242" fontSize="10" fill="var(--ink-faint)">
-      {text}
-    </text>
-  );
-}
-
-function PhysicsStage({ parameters, specs = [], onParameterChange }: StageProps) {
+function OhmsLawStage({ parameters, specs = [], onParameterChange }: StageProps) {
   const reduced = usePrefersReducedMotion();
-  const voltage = parameters.voltage ?? 0;
-  const resistance = parameters.resistance ?? 1;
-  const current = voltage / resistance;
-  const duration = Math.max(0.9, Math.min(6, 5 / Math.max(current, 0.2)));
+  const voltage = parameters.voltage ?? 12;
+  const resistance = parameters.resistance ?? 10;
+  const current = calculateCurrent(voltage, resistance);
+  const duration = Math.max(0.85, Math.min(5.5, 4.6 / Math.max(current, 0.2)));
+  const filamentGlow = Math.min(1, current / 2.4);
 
-  const bump = (id: string, amount: number) => {
-    const spec = specs.find((item) => item.id === id);
-    const base = parameters[id] ?? spec?.defaultValue ?? 0;
-    const next = clamp(base + amount, spec?.min ?? -Infinity, spec?.max ?? Infinity);
-    onParameterChange?.(id, Number(next.toFixed(spec?.decimals ?? 2)));
-  };
+  const needleRatio = Math.min(1, current / 6);
+  const needleDeg = -64 + needleRatio * 128;
+  const rad = ((needleDeg - 90) * Math.PI) / 180;
+  const needleX = 342 + Math.cos(rad) * 23;
+  const needleY = 198 + Math.sin(rad) * 23;
 
-  const circuitPath = "M 90 190 L 90 80 L 170 80 L 350 80 L 430 80 L 430 190 L 350 190";
+  const wirePath =
+    "M 76 198 L 76 74 L 136 74 M 162 74 L 484 74 L 484 198 L 380 198 M 304 198 L 76 198";
+  const particlePath = "M 76 198 L 76 74 L 484 74 L 484 198 L 76 198";
 
   return (
-    <svg
-      viewBox="0 0 520 250"
-      role="img"
-      aria-label={`Interactive circuit with ${voltage} volts, ${resistance} ohms and ${formatValue(current, 2)} amps. Use the plus badges to change voltage or resistance.`}
-      className="h-auto w-full"
-    >
-      <StageGrid />
+    <div className="space-y-2.5">
+      <svg
+        viewBox="0 0 560 270"
+        role="img"
+        aria-label={`Interactive closed circuit with ${formatValue(voltage, 1)} volts, ${resistance} ohms and ${formatValue(current, 3)} amps.`}
+        className="h-auto w-full rounded-lg border border-line"
+      >
+        <StageDefs />
+        <StageGrid />
 
-      <path d="M 90 190 L 90 80 L 170 80" fill="none" stroke="var(--primary)" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M 350 80 L 430 80 L 430 190 L 350 190" fill="none" stroke="var(--primary)" strokeWidth="2.5" strokeLinecap="round" />
-      {!reduced ? (
-        <path d={circuitPath} fill="none" stroke="var(--gold)" strokeWidth="2" strokeOpacity="0.55" className="stage-flow" />
-      ) : null}
+        <text x="280" y="23" textAnchor="middle" fontSize="11.5" fontWeight="600" fill="var(--ink-soft)" className="numeric">
+          OHM&apos;S LAW · I = V ÷ R = {formatValue(current, 3)} A
+        </text>
 
-      <InteractiveGroup label={`Increase voltage by 2 volts. Currently ${formatValue(voltage, 1)} volts.`} onActivate={() => bump("voltage", 2)}>
-        <line x1="130" y1="80" x2="130" y2="60" stroke="var(--primary)" strokeWidth="2" />
-        <line x1="130" y1="100" x2="130" y2="80" stroke="var(--primary)" strokeWidth="2" />
-        <line x1="121" y1="64" x2="139" y2="64" stroke="var(--ink)" strokeWidth="3.5" strokeLinecap="round" />
-        <line x1="124" y1="76" x2="136" y2="76" stroke="var(--ink)" strokeWidth="3.5" strokeLinecap="round" />
-        <PlusBadge x={130} y={44} />
-      </InteractiveGroup>
-      <text x="130" y="126" textAnchor="middle" fontSize="12" fill="var(--primary)" className="numeric">
-        {formatValue(voltage, 1)} V
-      </text>
-
-      <InteractiveGroup label={`Increase resistance by 5 ohms. Currently ${resistance} ohms.`} onActivate={() => bump("resistance", 5)}>
-        <ellipse className="stage-pulse" cx="260" cy="80" rx="58" ry="26" fill="var(--accent)" opacity="0.12" />
+        {/* Closed circuit wiring */}
         <path
-          d="M 170 80 L 184 80 L 193 62 L 207 98 L 221 62 L 235 98 L 249 62 L 263 98 L 277 80 L 350 80"
+          d={wirePath}
           fill="none"
-          stroke="var(--accent)"
+          stroke="var(--primary)"
           strokeWidth="2.5"
+          strokeLinecap="round"
           strokeLinejoin="round"
+        />
+        {!reduced ? (
+          <path
+            d={particlePath}
+            fill="none"
+            stroke="var(--gold)"
+            strokeWidth="1.75"
+            strokeOpacity="0.45"
+            className="stage-flow"
+          />
+        ) : null}
+
+        {/* Corner terminal binding posts */}
+        {[
+          [76, 74],
+          [484, 74],
+          [484, 198],
+          [76, 198],
+        ].map(([cx, cy]) => (
+          <circle
+            key={`${cx}-${cy}`}
+            cx={cx}
+            cy={cy}
+            r="4"
+            fill="var(--stage-hotspot-bg)"
+            stroke="var(--primary)"
+            strokeWidth="1.75"
+          />
+        ))}
+
+        {/* DC Supply (clean break in wire between x=136 and x=162) */}
+        <InteractiveGroup
+          label={`Increase voltage by 2 volts. Currently ${formatValue(voltage, 1)} volts.`}
+          onActivate={() => bumpParameter("voltage", 2, parameters, specs, onParameterChange)}
+        >
+          <rect x="116" y="42" width="76" height="68" rx="8" fill="var(--panel)" stroke="var(--line-strong)" />
+          <line x1="142" y1="56" x2="142" y2="92" stroke="var(--ink)" strokeWidth="3.5" strokeLinecap="round" />
+          <line x1="156" y1="64" x2="156" y2="84" stroke="var(--primary)" strokeWidth="2.5" strokeLinecap="round" />
+          <text x="128" y="56" fontSize="10" fontWeight="700" fill="var(--primary)" className="numeric">
+            +
+          </text>
+          <PlusBadge x={178} y={56} />
+        </InteractiveGroup>
+        <text x="154" y="128" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--primary)" className="numeric">
+          {formatValue(voltage, 1)} V
+        </text>
+
+        {/* Precision Resistor Housing + Load Heat Glow */}
+        <InteractiveGroup
+          label={`Increase resistance by 5 ohms. Currently ${resistance} ohms.`}
+          onActivate={() => bumpParameter("resistance", 5, parameters, specs, onParameterChange)}
+        >
+          <rect x="252" y="46" width="144" height="56" rx="8" fill="var(--panel)" stroke="var(--accent)" strokeWidth="1.5" />
+          <rect
+            x="256"
+            y="50"
+            width="136"
+            height="48"
+            rx="6"
+            fill="var(--gold)"
+            opacity={0.04 + filamentGlow * 0.16}
+          />
+          <path
+            d="M 262 74 L 274 74 L 282 59 L 294 89 L 306 59 L 318 89 L 330 59 L 342 89 L 354 59 L 364 74 L 382 74"
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth="2.4"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+          <PlusBadge x={382} y={58} tone="accent" />
+        </InteractiveGroup>
+        <text x="324" y="122" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--accent)" className="numeric">
+          R = {resistance} Ω
+        </text>
+
+        {/* Bottom-left Load Indicator Lamp */}
+        <circle cx="176" cy="198" r="18" fill="var(--gold)" opacity={0.08 + filamentGlow * 0.34} />
+        <circle
+          cx="176"
+          cy="198"
+          r="12"
+          fill="var(--panel)"
+          stroke="var(--gold)"
+          strokeOpacity={0.4 + filamentGlow * 0.6}
+          strokeWidth="2"
+        />
+        <circle cx="176" cy="198" r="4.5" fill="var(--gold)" opacity={0.28 + filamentGlow * 0.72} />
+        <text x="176" y="230" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="var(--ink-faint)">
+          BUS LOAD
+        </text>
+
+        {/* Bench Ammeter (bottom-right branch, x=304..380) */}
+        <circle cx="342" cy="198" r="38" fill="var(--panel)" stroke="var(--line-strong)" strokeWidth="2" />
+        <path
+          d="M 314 188 A 30 30 0 0 1 370 188"
+          fill="none"
+          stroke="var(--line-strong)"
+          strokeWidth="2"
           strokeLinecap="round"
         />
-        <PlusBadge x={260} y={44} />
-      </InteractiveGroup>
-      <text x="260" y="126" textAnchor="middle" fontSize="12" fill="var(--accent)" className="numeric">
-        {resistance} Ω
-      </text>
+        <line
+          x1="342"
+          y1="200"
+          x2={needleX}
+          y2={needleY}
+          stroke="var(--gold)"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+        <circle cx="342" cy="200" r="3.5" fill="var(--gold)" />
+        <text x="342" y="224" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--ink)" className="numeric">
+          {formatValue(current, 2)} A
+        </text>
+        <text x="342" y="252" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="var(--ink-faint)">
+          AMMETER
+        </text>
 
-      <circle className="stage-pulse" cx="390" cy="190" r="34" fill="var(--gold)" opacity="0.08" />
-      <circle cx="390" cy="190" r="30" fill="var(--panel-strong)" stroke="var(--primary)" strokeWidth="2" />
-      <line
-        x1="390"
-        y1="190"
-        x2={390 + Math.min(22, current * 12)}
-        y2={190 - Math.min(22, current * 12)}
-        stroke="var(--gold)"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-      />
-      <circle cx="390" cy="190" r="3" fill="var(--gold)" />
-      <text x="390" y="238" textAnchor="middle" fontSize="12" fill="var(--ink-faint)" className="numeric">
-        AMMETER
-      </text>
+        {/* Animated charge packets */}
+        {!reduced ? (
+          <>
+            {[0, 1, 2, 3].map((index) => (
+              <circle key={index} r="3.75" fill="var(--gold)" opacity={1 - index * 0.16}>
+                <animateMotion
+                  begin={`${(duration / 4) * index}s`}
+                  dur={`${duration}s`}
+                  repeatCount="indefinite"
+                  path={particlePath}
+                />
+              </circle>
+            ))}
+          </>
+        ) : null}
+      </svg>
 
-      {!reduced ? (
-        <>
-          {[0, 1, 2].map((index) => (
-            <circle key={index} r="4" fill="var(--gold)" opacity={1 - index * 0.22}>
-              <animateMotion
-                begin={`${(duration / 3) * index}s`}
-                dur={`${duration}s`}
-                repeatCount="indefinite"
-                path={circuitPath}
-              />
-            </circle>
-          ))}
-        </>
-      ) : null}
-
-      <text x="260" y="20" textAnchor="middle" fontSize="13" fill="var(--ink-soft)" className="numeric">
-        I = V ÷ R = {formatValue(current, 3)} A
-      </text>
-      <StageTip text="Tip: click a + badge to change a variable, then run the model." />
-    </svg>
+      <StageToolbar tip="Click + on the supply or resistor (or use step controls), then run the model.">
+        <button
+          type="button"
+          onClick={() => bumpParameter("voltage", -2, parameters, specs, onParameterChange)}
+          className="rounded-md border border-line bg-panel-soft px-2.5 py-1 text-xs text-ink-soft hover:border-line-strong hover:text-ink"
+        >
+          −2 V
+        </button>
+        <button
+          type="button"
+          onClick={() => bumpParameter("voltage", 2, parameters, specs, onParameterChange)}
+          className="rounded-md border border-line bg-panel-soft px-2.5 py-1 text-xs text-ink-soft hover:border-line-strong hover:text-ink"
+        >
+          +2 V
+        </button>
+        <button
+          type="button"
+          onClick={() => bumpParameter("resistance", -5, parameters, specs, onParameterChange)}
+          className="rounded-md border border-line bg-panel-soft px-2.5 py-1 text-xs text-ink-soft hover:border-line-strong hover:text-ink"
+        >
+          −5 Ω
+        </button>
+        <button
+          type="button"
+          onClick={() => bumpParameter("resistance", 5, parameters, specs, onParameterChange)}
+          className="rounded-md border border-line bg-panel-soft px-2.5 py-1 text-xs text-ink-soft hover:border-line-strong hover:text-ink"
+        >
+          +5 Ω
+        </button>
+      </StageToolbar>
+    </div>
   );
 }
 
-function ChemistryStage({ parameters, observations, specs = [], onParameterChange }: StageProps) {
-  const reduced = usePrefersReducedMotion();
-  const initialVolume = parameters.initialVolume ?? 0;
-  const finalVolume = parameters.finalVolume ?? 1;
-  const concentration = Number(observations.find((item) => item.id === "finalConcentration")?.value ?? 0);
-  const fillRatio = Math.min(1, finalVolume / 500);
-  const liquidTop = 210 - fillRatio * 150;
-  const opacity = Math.min(0.75, 0.12 + concentration * 0.3);
+/* -------------------------------------------------------------------------- */
+/* Dilution — Calibrated 500 mL Beaker & Conserved Solute                     */
+/* -------------------------------------------------------------------------- */
 
-  const bump = (id: string, amount: number) => {
-    const spec = specs.find((item) => item.id === id);
-    const base = parameters[id] ?? spec?.defaultValue ?? 0;
-    const next = clamp(base + amount, spec?.min ?? -Infinity, spec?.max ?? Infinity);
-    onParameterChange?.(id, Number(next.toFixed(spec?.decimals ?? 2)));
-  };
+function DilutionStage({ parameters, specs = [], onParameterChange }: StageProps) {
+  const reduced = usePrefersReducedMotion();
+  const initialConcentration = parameters.initialConcentration ?? 1;
+  const initialVolume = parameters.initialVolume ?? 50;
+  const finalVolume = parameters.finalVolume ?? 250;
+
+  const valid = finalVolume >= initialVolume && finalVolume > 0 && initialVolume > 0 && initialConcentration > 0;
+  const concentration = valid ? calculateDilutedConcentration(initialConcentration, initialVolume, finalVolume) : 0;
+  const soluteMillimoles = initialConcentration * initialVolume;
+
+  const beakerBottom = 228;
+  const beakerTop = 58;
+  const beakerInnerH = beakerBottom - beakerTop;
+  const fillRatio = Math.min(1, Math.max(0.04, finalVolume / 500));
+  const liquidTop = beakerBottom - fillRatio * (beakerInnerH - 12);
+  const liquidOpacity = Math.min(0.72, 0.14 + concentration * 0.34);
 
   return (
-    <svg
-      viewBox="0 0 520 250"
-      role="img"
-      aria-label={`Interactive beaker diluted from ${initialVolume} millilitres to ${finalVolume} millilitres. Click the plus badge to add 25 millilitres of solvent.`}
-      className="h-auto w-full"
-    >
-      <StageGrid />
-      <defs>
-        <clipPath id="beaker-liquid-clip">
-          <rect x="192" y={liquidTop} width="136" height={220 - liquidTop} />
-        </clipPath>
-      </defs>
+    <div className="space-y-2.5">
+      <svg
+        viewBox="0 0 560 270"
+        role="img"
+        aria-label={`Interactive beaker diluted from ${initialVolume} millilitres to ${finalVolume} millilitres. Final concentration ${formatValue(concentration, 3)} moles per litre.`}
+        className="h-auto w-full rounded-lg border border-line"
+      >
+        <StageDefs />
+        <StageGrid />
 
-      <path d="M 190 45 L 190 200 Q 190 220 210 220 L 310 220 Q 330 220 330 200 L 330 45" fill="var(--panel-soft)" stroke="var(--line-strong)" strokeWidth="2" />
-      <line x1="180" y1="45" x2="340" y2="45" stroke="var(--line-strong)" strokeWidth="3" strokeLinecap="round" />
+        <text x="280" y="23" textAnchor="middle" fontSize="11.5" fontWeight="600" fill="var(--ink-soft)" className="numeric">
+          VIRTUAL VOLUMETRIC BENCH · C₁V₁ = C₂V₂
+        </text>
 
-      <InteractiveGroup label={`Add 25 millilitres of solvent. Currently ${finalVolume} millilitres.`} onActivate={() => bump("finalVolume", 25)}>
-        <rect x="192" y={liquidTop} width="136" height={220 - liquidTop} fill="var(--chemistry)" opacity={opacity} />
-        <g clipPath="url(#beaker-liquid-clip)">
-          {!reduced ? (
-            <>
+        {/* Left stock & volume readout card */}
+        <rect x="20" y="64" width="144" height="140" rx="10" fill="var(--panel)" stroke="var(--line-strong)" />
+        <text x="32" y="84" fontSize="9.5" fontWeight="600" fill="var(--ink-faint)">
+          STOCK & VOLUME
+        </text>
+        <text x="32" y="106" fontSize="11.5" fontWeight="600" fill="var(--ink)" className="numeric">
+          C₁ = {formatValue(initialConcentration, 2)} mol/L
+        </text>
+        <text x="32" y="126" fontSize="11.5" fontWeight="600" fill="var(--ink)" className="numeric">
+          V₁ = {formatValue(initialVolume, 0)} mL
+        </text>
+        <text x="32" y="146" fontSize="11.5" fontWeight="600" fill="var(--chemistry)" className="numeric">
+          V₂ = {formatValue(finalVolume, 0)} mL
+        </text>
+        <line x1="32" y1="162" x2="152" y2="162" stroke="var(--line)" />
+        <text x="32" y="180" fontSize="9.5" fill="var(--ink-faint)">
+          Solute conserved
+        </text>
+        <text x="32" y="195" fontSize="10.5" fontWeight="600" fill="var(--ink-soft)" className="numeric">
+          n = {formatValue(soluteMillimoles, 1)} mmol
+        </text>
+
+        {/* Beaker clip path */}
+        <defs>
+          <clipPath id="beaker-liquid-clip">
+            <path d="M 196 58 L 196 212 Q 196 230 214 230 L 326 230 Q 344 230 344 212 L 344 58 Z" />
+          </clipPath>
+        </defs>
+
+        {/* Beaker glass body */}
+        <path
+          d="M 194 58 L 194 212 Q 194 232 214 232 L 326 232 Q 346 232 346 212 L 346 58"
+          fill="var(--stage-glass-fill)"
+          stroke="var(--line-strong)"
+          strokeWidth="2"
+        />
+
+        {/* Interactive liquid + solvent add hotspot */}
+        <InteractiveGroup
+          label={`Add 25 millilitres of solvent. Currently ${finalVolume} millilitres.`}
+          onActivate={() => bumpParameter("finalVolume", 25, parameters, specs, onParameterChange)}
+        >
+          <g clipPath="url(#beaker-liquid-clip)">
+            <rect
+              x="194"
+              y={liquidTop}
+              width="152"
+              height={234 - liquidTop}
+              fill="var(--chemistry)"
+              opacity={liquidOpacity}
+            />
+            {!reduced ? (
               <path
                 className="stage-wave"
-                d={`M 186 ${liquidTop} q 17 -5 34 0 t 34 0 t 34 0 t 34 0 t 34 0`}
+                d={`M 188 ${liquidTop} q 19 -4 38 0 t 38 0 t 38 0 t 38 0 t 38 0`}
                 fill="none"
                 stroke="var(--chemistry)"
-                strokeWidth="2.5"
+                strokeWidth="2"
               />
-              <rect className="stage-sweep" x="180" y={liquidTop} width="34" height={220 - liquidTop} fill="var(--panel)" opacity="0.2" />
-              {[0, 1, 2, 3].map((index) => (
+            ) : null}
+            {/* Solute dots distributed through current liquid height */}
+            {[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => {
+              const col = idx % 4;
+              const row = Math.floor(idx / 4);
+              const px = 218 + col * 34;
+              const span = Math.max(18, 222 - liquidTop);
+              const py = liquidTop + 12 + ((row + 0.5) / 2) * (span - 18);
+              return (
                 <circle
-                  key={index}
-                  className="stage-bob"
-                  cx={215 + index * 28}
-                  cy={190 - (index % 2) * 18}
-                  r={3 + (index % 2)}
-                  fill="var(--panel)"
-                  opacity="0.35"
-                  style={{ animationDelay: `${index * 0.35}s` }}
+                  key={idx}
+                  cx={px}
+                  cy={Math.min(220, py)}
+                  r="3.2"
+                  fill="var(--ink)"
+                  opacity="0.45"
                 />
-              ))}
-            </>
-          ) : null}
-        </g>
-        <line x1="192" y1={liquidTop} x2="328" y2={liquidTop} stroke="var(--chemistry)" strokeWidth="2" />
-        <PlusBadge x={330} y={62} />
-      </InteractiveGroup>
+              );
+            })}
+            <rect x="194" y="58" width="152" height="174" fill="url(#glass-shine)" />
+          </g>
+          <line x1="196" y1={liquidTop} x2="344" y2={liquidTop} stroke="var(--chemistry)" strokeWidth="2" />
+          <PlusBadge x={346} y={76} tone="chemistry" />
+        </InteractiveGroup>
 
-      {!reduced ? (
-        <g fill="var(--chemistry)" opacity="0.55">
-          {[0, 1, 2].map((index) => (
-            <circle
-              key={index}
-              className="stage-drop"
-              cx={228 + index * 32}
-              cy={52}
-              r="3"
-              style={{ animationDelay: `${index * 0.55}s` }}
-            />
-          ))}
-        </g>
-      ) : null}
+        {/* Beaker lip */}
+        <line x1="184" y1="58" x2="356" y2="58" stroke="var(--line-strong)" strokeWidth="3" strokeLinecap="round" />
 
-      {[70, 110, 150, 190].map((y) => (
-        <g key={y}>
-          <line x1="336" y1={y} x2="350" y2={y} stroke="var(--line-strong)" strokeWidth="1.5" />
-          <text x="356" y={y + 4} fontSize="10" fill="var(--ink-faint)" className="numeric">
-            {Math.round((220 - y) / 1.5)} mL
-          </text>
-        </g>
-      ))}
+        {/* Calibrated 100–500 mL graduation marks matching fillRatio */}
+        {[100, 200, 300, 400, 500].map((ml) => {
+          const y = beakerBottom - (ml / 500) * (beakerInnerH - 12);
+          return (
+            <g key={ml}>
+              <line x1="336" y1={y} x2="352" y2={y} stroke="var(--line-strong)" strokeWidth="1.5" />
+              <text x="357" y={y + 3.5} fontSize="9.5" fill="var(--ink-faint)" className="numeric">
+                {ml} mL
+              </text>
+            </g>
+          );
+        })}
 
-      <text x="260" y="30" textAnchor="middle" fontSize="12" fill="var(--ink-faint)">VIRTUAL VOLUMETRIC BENCH</text>
-      <text x="260" y="245" textAnchor="middle" fontSize="12" fill="var(--chemistry)" className="numeric">
-        C₂ = {observation(observations, "finalConcentration")}
-      </text>
-      <text x="90" y="120" fontSize="12" fill="var(--ink-soft)" className="numeric">V₁ = {initialVolume} mL</text>
-      <text x="90" y="142" fontSize="12" fill="var(--ink-soft)" className="numeric">V₂ = {finalVolume} mL</text>
-      <text x="90" y="164" fontSize="11" fill="var(--ink-faint)">solute conserved</text>
-      <StageTip text="Tip: click the + badge to add solvent, then run the model." />
-    </svg>
+        {/* Animated solvent droplets */}
+        {!reduced ? (
+          <g fill="var(--primary)" opacity="0.65">
+            {[0, 1].map((index) => (
+              <circle
+                key={index}
+                className="stage-drop"
+                cx={252 + index * 36}
+                cy={48}
+                r="3"
+                style={{ animationDelay: `${index * 0.75}s` }}
+              />
+            ))}
+          </g>
+        ) : null}
+
+        {/* Right Final Concentration Card (no overlap with bottom tip!) */}
+        <rect x="412" y="64" width="128" height="140" rx="10" fill="var(--panel)" stroke="var(--chemistry)" strokeOpacity="0.45" />
+        <text x="424" y="84" fontSize="9.5" fontWeight="600" fill="var(--ink-faint)">
+          FINAL CONC.
+        </text>
+        <text x="424" y="114" fontSize="21" fontWeight="700" fill="var(--chemistry)" className="numeric">
+          {valid ? formatValue(concentration, 3) : "—"}
+        </text>
+        <text x="424" y="132" fontSize="11" fill="var(--ink-soft)" className="numeric">
+          mol/L (C₂)
+        </text>
+        <line x1="424" y1="148" x2="528" y2="148" stroke="var(--line)" />
+        <text x="424" y="168" fontSize="9.5" fill="var(--ink-faint)">
+          Dilution factor
+        </text>
+        <text x="424" y="186" fontSize="13" fontWeight="600" fill="var(--ink)" className="numeric">
+          {valid ? `${formatValue(finalVolume / initialVolume, 2)}×` : "Invalid V₂"}
+        </text>
+      </svg>
+
+      <StageToolbar tip="Click + on the beaker (or step buttons) to change final volume V₂.">
+        <button
+          type="button"
+          onClick={() => bumpParameter("finalVolume", -25, parameters, specs, onParameterChange)}
+          className="rounded-md border border-line bg-panel-soft px-2.5 py-1 text-xs text-ink-soft hover:border-line-strong hover:text-ink"
+        >
+          −25 mL
+        </button>
+        <button
+          type="button"
+          onClick={() => bumpParameter("finalVolume", 25, parameters, specs, onParameterChange)}
+          className="rounded-md border border-line bg-panel-soft px-2.5 py-1 text-xs text-ink-soft hover:border-line-strong hover:text-ink"
+        >
+          +25 mL
+        </button>
+      </StageToolbar>
+    </div>
   );
 }
 
-function BiologyStage({ parameters, observations, specs = [], onParameterChange }: StageProps) {
-  const reduced = usePrefersReducedMotion();
-  const light = parameters.light ?? 0;
-  const co2 = parameters.co2 ?? 0;
-  const rate = Number(observations.find((item) => item.id === "rate")?.value ?? 0);
-  const lightOpacity = 0.15 + (light / 2000) * 0.85;
-  const bubbleCount = Math.max(1, Math.round((co2 / 1200) * 7));
+/* -------------------------------------------------------------------------- */
+/* Photosynthesis — Grow Lamp, Leaf Chamber & Limiting Factor Gauge           */
+/* -------------------------------------------------------------------------- */
 
-  const bump = (id: string, amount: number) => {
-    const spec = specs.find((item) => item.id === id);
-    const base = parameters[id] ?? spec?.defaultValue ?? 0;
-    const next = clamp(base + amount, spec?.min ?? -Infinity, spec?.max ?? Infinity);
-    onParameterChange?.(id, Number(next.toFixed(spec?.decimals ?? 2)));
-  };
+function PhotosynthesisStage({ parameters, specs = [], onParameterChange }: StageProps) {
+  const reduced = usePrefersReducedMotion();
+  const light = parameters.light ?? 400;
+  const co2 = parameters.co2 ?? 400;
+
+  const rate = relativeRate(light, co2);
+  const limiter = limitingFactor(light, co2);
+  const lightOpacity = 0.12 + (light / 2000) * 0.75;
+  const bubbleCount = rate <= 0.5 ? 0 : Math.max(1, Math.round((rate / 100) * 8));
 
   return (
-    <svg
-      viewBox="0 0 520 250"
-      role="img"
-      aria-label={`Interactive leaf model with light ${light} and carbon dioxide ${co2}. Click the plus badges to increase either input.`}
-      className="h-auto w-full"
-    >
-      <StageGrid />
+    <div className="space-y-2.5">
+      <svg
+        viewBox="0 0 560 270"
+        role="img"
+        aria-label={`Conceptual leaf photosynthesis chamber with light ${light} and CO2 ${co2} ppm. Modelled relative rate ${formatValue(rate, 1)} percent.`}
+        className="h-auto w-full rounded-lg border border-line"
+      >
+        <StageDefs />
+        <StageGrid />
 
-      <InteractiveGroup label={`Increase light by 100 units. Currently ${light}.`} onActivate={() => bump("light", 100)}>
-        <g stroke="var(--gold)" strokeWidth="2" strokeLinecap="round" opacity={lightOpacity} className={reduced ? undefined : "stage-pulse"}>
+        <text x="280" y="23" textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--ink-soft)" className="numeric">
+          CONCEPTUAL PHOTOSYNTHESIS CHAMBER · RELATIVE UNITS
+        </text>
+
+        {/* Overhead Grow Lamp & Beam Cone */}
+        <InteractiveGroup
+          label={`Increase light by 100 units. Currently ${light}.`}
+          onActivate={() => bumpParameter("light", 100, parameters, specs, onParameterChange)}
+        >
+          <polygon
+            points="100,66 144,66 252,190 124,190"
+            fill="var(--gold)"
+            opacity={lightOpacity * 0.25}
+          />
+          <rect x="20" y="46" width="142" height="58" rx="8" fill="var(--panel)" stroke="var(--line-strong)" />
+          <circle cx="38" cy="75" r="8" fill="var(--gold)" opacity={0.25 + (light / 2000) * 0.75} />
+          <text x="54" y="67" fontSize="9.5" fontWeight="600" fill="var(--ink-faint)">
+            LIGHT (PPFD)
+          </text>
+          <text x="54" y="88" fontSize="14" fontWeight="700" fill="var(--gold)" className="numeric">
+            {light}
+          </text>
+          <PlusBadge x={148} y={60} tone="gold" />
+        </InteractiveGroup>
+
+        {/* Leaf chamber & clipped botanical leaf */}
+        <defs>
+          <clipPath id="leaf-vein-clip">
+            <path d="M 272 204 C 206 176 198 100 272 62 C 346 100 338 176 272 204 Z" />
+          </clipPath>
+        </defs>
+        <rect x="184" y="46" width="194" height="176" rx="12" fill="var(--stage-glass-fill)" stroke="var(--line-strong)" strokeWidth="1.6" />
+
+        <path
+          d="M 272 204 C 206 176 198 100 272 62 C 346 100 338 176 272 204 Z"
+          fill="var(--biology)"
+          fillOpacity={0.14 + (rate / 100) * 0.24}
+          stroke="var(--biology)"
+          strokeWidth="2"
+        />
+        <g clipPath="url(#leaf-vein-clip)">
+          <path d="M 272 204 L 272 64" stroke="var(--biology)" strokeWidth="2" />
           {[0, 1, 2, 3].map((index) => (
-            <line key={index} x1={70 + index * 26} y1={30 + index * 8} x2={150 + index * 18} y2={90 + index * 6} />
+            <g key={index}>
+              <path
+                d={`M 272 ${96 + index * 24} Q 246 ${84 + index * 24} 224 ${76 + index * 24}`}
+                fill="none"
+                stroke="var(--biology)"
+                strokeWidth="1.4"
+                opacity="0.7"
+              />
+              <path
+                d={`M 272 ${96 + index * 24} Q 298 ${84 + index * 24} 320 ${76 + index * 24}`}
+                fill="none"
+                stroke="var(--biology)"
+                strokeWidth="1.4"
+                opacity="0.7"
+              />
+            </g>
           ))}
         </g>
-        <circle cx="80" cy="40" r="18" fill="var(--gold)" opacity={lightOpacity * 0.5} />
-        <PlusBadge x={80} y={16} />
-      </InteractiveGroup>
 
-      <InteractiveGroup label={`Increase carbon dioxide by 100 units. Currently ${co2}.`} onActivate={() => bump("co2", 100)}>
-        <g fill="var(--accent)" opacity={0.18 + (co2 / 1200) * 0.22} className={reduced ? undefined : "stage-bob"}>
-          <circle cx="398" cy="62" r="16" />
-          <circle cx="422" cy="54" r="20" />
-          <circle cx="446" cy="68" r="14" />
-          <rect x="382" y="62" width="76" height="18" rx="9" />
-        </g>
-        <text x="414" y="68" textAnchor="middle" fontSize="10" fill="var(--accent)" className="numeric">CO₂</text>
-        <PlusBadge x={446} y={34} />
-      </InteractiveGroup>
+        {/* Rising O₂ bubbles proportional to rate */}
+        {Array.from({ length: bubbleCount }, (_, index) => {
+          const bx = 336 + (index % 2) * 18;
+          const baseY = 192 - Math.floor(index / 2) * 26;
+          return (
+            <circle key={index} cx={bx} cy={baseY} r="4.5" fill="var(--primary)" opacity="0.65">
+              {!reduced ? (
+                <animate
+                  attributeName="cy"
+                  values={`${baseY};${baseY - 26};${baseY}`}
+                  dur={`${2.6 + index * 0.25}s`}
+                  repeatCount="indefinite"
+                />
+              ) : null}
+            </circle>
+          );
+        })}
 
-      <ellipse className={reduced ? undefined : "stage-pulse"} cx="250" cy="125" rx="72" ry="72" fill="var(--biology)" opacity="0.08" />
-      <path d="M 250 200 C 180 170 170 90 250 55 C 330 90 320 170 250 200 Z" fill="var(--biology)" opacity="0.18" stroke="var(--biology)" strokeWidth="2" />
-      <path d="M 250 200 L 250 60" stroke="var(--biology)" strokeWidth="2" />
-      {[0, 1, 2, 3].map((index) => (
-        <path
-          key={index}
-          d={`M 250 ${90 + index * 25} Q ${210 - index * 6} ${75 + index * 25} ${190 - index * 8} ${65 + index * 28}`}
-          fill="none"
-          stroke="var(--biology)"
-          strokeWidth="1.5"
-          opacity="0.7"
-        />
-      ))}
-
-      {Array.from({ length: bubbleCount }, (_, index) => (
-        <circle
-          key={index}
-          cx={360 + (index % 3) * 26}
-          cy={190 - Math.floor(index / 3) * 28}
-          r="6"
-          fill="var(--accent)"
-          opacity="0.55"
+        {/* Right CO₂ control card */}
+        <InteractiveGroup
+          label={`Increase carbon dioxide by 100 ppm. Currently ${co2} ppm.`}
+          onActivate={() => bumpParameter("co2", 100, parameters, specs, onParameterChange)}
         >
-          {!reduced ? (
-            <animate
-              attributeName="cy"
-              values={`${190 - Math.floor(index / 3) * 28};${150 - Math.floor(index / 3) * 28};${190 - Math.floor(index / 3) * 28}`}
-              dur={`${3 + index * 0.3}s`}
-              repeatCount="indefinite"
-            />
-          ) : null}
-        </circle>
-      ))}
+          <rect x="396" y="46" width="144" height="58" rx="8" fill="var(--panel)" stroke="var(--line-strong)" />
+          <text x="408" y="67" fontSize="9.5" fontWeight="600" fill="var(--ink-faint)">
+            CO₂ SUPPLY
+          </text>
+          <text x="408" y="89" fontSize="14.5" fontWeight="700" fill="var(--accent)" className="numeric">
+            {co2} ppm
+          </text>
+          <PlusBadge x={524} y={60} tone="accent" />
+        </InteractiveGroup>
 
-      <text x="250" y="30" textAnchor="middle" fontSize="12" fill="var(--ink-faint)">CONCEPTUAL LEAF MODEL · RELATIVE UNITS</text>
-      <rect x="180" y="220" width="140" height="10" rx="5" fill="var(--line)" />
-      <rect x="180" y="220" width={Math.max(2, (rate / 100) * 140)} height="10" rx="5" fill="var(--biology)" />
-      <text x="250" y="246" textAnchor="middle" fontSize="12" fill="var(--biology)" className="numeric">
-        relative rate {formatValue(rate, 1)}%
-      </text>
-      <StageTip text="Tip: click a + badge to change light or CO₂, then run the model." />
-    </svg>
+        {/* Right Output & Limiting Factor Card (clean separation, zero overlap) */}
+        <rect x="396" y="120" width="144" height="102" rx="8" fill="var(--panel)" stroke="var(--biology)" strokeOpacity="0.45" />
+        <text x="408" y="140" fontSize="9.5" fontWeight="600" fill="var(--ink-faint)">
+          RELATIVE RATE
+        </text>
+        <text x="408" y="167" fontSize="20" fontWeight="700" fill="var(--biology)" className="numeric">
+          {formatValue(rate, 1)}%
+        </text>
+        <rect x="408" y="178" width="120" height="7" rx="3.5" fill="var(--panel-strong)" />
+        <rect
+          x="408"
+          y="178"
+          width={Math.max(2, (rate / 100) * 120)}
+          height="7"
+          rx="3.5"
+          fill="var(--biology)"
+        />
+        <text x="408" y="207" fontSize="9.5" fill="var(--ink-soft)">
+          Limiter:{" "}
+          <tspan fontWeight="600" fill="var(--ink)">
+            {limiter === "light" ? "Light" : limiter === "carbon-dioxide" ? "CO₂" : "Co-limited"}
+          </tspan>
+        </text>
+
+        <text x="281" y="246" textAnchor="middle" fontSize="10" fill="var(--ink-faint)">
+          O₂ bubbles reflect conceptual modelled output (not empirical measurement)
+        </text>
+      </svg>
+
+      <StageToolbar tip="Click + on Light or CO₂ (or step right) to test limiting factors and saturation.">
+        <button
+          type="button"
+          onClick={() => bumpParameter("light", -100, parameters, specs, onParameterChange)}
+          className="rounded-md border border-line bg-panel-soft px-2 py-1 text-xs text-ink-soft hover:border-line-strong hover:text-ink"
+        >
+          −100 Light
+        </button>
+        <button
+          type="button"
+          onClick={() => bumpParameter("light", 100, parameters, specs, onParameterChange)}
+          className="rounded-md border border-line bg-panel-soft px-2 py-1 text-xs text-ink-soft hover:border-line-strong hover:text-ink"
+        >
+          +100 Light
+        </button>
+        <button
+          type="button"
+          onClick={() => bumpParameter("co2", -100, parameters, specs, onParameterChange)}
+          className="rounded-md border border-line bg-panel-soft px-2 py-1 text-xs text-ink-soft hover:border-line-strong hover:text-ink"
+        >
+          −100 CO₂
+        </button>
+        <button
+          type="button"
+          onClick={() => bumpParameter("co2", 100, parameters, specs, onParameterChange)}
+          className="rounded-md border border-line bg-panel-soft px-2 py-1 text-xs text-ink-soft hover:border-line-strong hover:text-ink"
+        >
+          +100 CO₂
+        </button>
+      </StageToolbar>
+    </div>
   );
 }
+
+/* -------------------------------------------------------------------------- */
+/* Stage Dispatcher                                                           */
+/* -------------------------------------------------------------------------- */
 
 export function ExperimentStage({
   subject,
@@ -400,7 +646,7 @@ export function ExperimentStage({
 }: StageProps & { subject: "physics" | "chemistry" | "biology"; modelId?: string }) {
   switch (modelId) {
     case OHMS_LAW_MODEL_ID:
-      return <PhysicsStage {...props} />;
+      return <OhmsLawStage {...props} />;
     case NEWTONS_SECOND_LAW_MODEL_ID:
       return <NewtonsLawStage {...props} />;
     case PROJECTILE_MOTION_MODEL_ID:
@@ -408,7 +654,7 @@ export function ExperimentStage({
     case REFLECTION_MODEL_ID:
       return <ReflectionStage {...props} />;
     case DILUTION_MODEL_ID:
-      return <ChemistryStage {...props} />;
+      return <DilutionStage {...props} />;
     case TITRATION_MODEL_ID:
       return <TitrationStage {...props} />;
     case REACTION_RATE_MODEL_ID:
@@ -416,7 +662,7 @@ export function ExperimentStage({
     case ELECTROLYSIS_MODEL_ID:
       return <ElectrolysisStage {...props} />;
     case PHOTOSYNTHESIS_MODEL_ID:
-      return <BiologyStage {...props} />;
+      return <PhotosynthesisStage {...props} />;
     case OSMOSIS_MODEL_ID:
       return <OsmosisStage {...props} />;
     case HEART_CIRCULATION_MODEL_ID:
@@ -424,8 +670,8 @@ export function ExperimentStage({
     case GENETICS_MODEL_ID:
       return <GeneticsStage {...props} />;
     default:
-      if (subject === "physics") return <PhysicsStage {...props} />;
-      if (subject === "chemistry") return <ChemistryStage {...props} />;
-      return <BiologyStage {...props} />;
+      if (subject === "physics") return <OhmsLawStage {...props} />;
+      if (subject === "chemistry") return <DilutionStage {...props} />;
+      return <PhotosynthesisStage {...props} />;
   }
 }

@@ -4,7 +4,7 @@ import { useId, type ChangeEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const FIELD_BASE =
-  "w-full rounded-xl border border-line bg-panel-soft px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint/70 " +
+  "w-full rounded-lg border border-line bg-panel-soft px-3 py-2 text-sm text-ink placeholder:text-ink-faint/70 " +
   "transition-colors focus:border-primary focus:outline-none focus-visible:outline-none disabled:opacity-50";
 
 export interface TextAreaFieldProps {
