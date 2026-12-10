@@ -1,46 +1,31 @@
-# LabLegends
+<div align="center">
 
-LabLegends is a browser-first, gamified virtual science laboratory where students investigate mystery missions in Physics, Chemistry and Biology. Learners manipulate experiment variables, record predictions and evidence, and receive transparent, rule-based feedback on the quality of their scientific reasoning.
+# 🧪 LabLegends
 
-> **Early demo:** This repository contains a working MVP demo, not a validated educational intervention. LabLegends is not certified, scientifically validated, patent-approved, or proven to improve scores. The biology model is conceptual and pending subject review. All users and data are synthetic.
+**A browser-first, gamified virtual science lab where students solve mystery missions through the scientific method.**
 
-## Features
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-lablegends.samevibe.in-0ea5e9?style=for-the-badge)](https://lablegends.samevibe.in)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tests](https://img.shields.io/badge/Tests-22%20files%20%7C%20191%20passed-22c55e?style=for-the-badge)](#verification)
+[![License](https://img.shields.io/badge/License-Proprietary-red?style=for-the-badge)](LICENSE)
 
-- **Twelve playable missions (4 Physics, 4 Chemistry, 4 Biology)**
-  - Physics: *The Satellite That Went Dark* (Ohm's Law), *The Runaway Track Trolley* (Newton's Second Law), *The Parabolic Beacon* (Projectile Motion), *The Misaligned Periscope* (Reflection of Light)
-  - Chemistry: *The Mystery of the Concentration* (Dilution), *The Equivalence Signal* (Acid-Base Titration), *The Sluggish Reactor* (Reaction Rate), *The Copper Plating Cell* (Electrolysis)
-  - Biology (`pending-subject-review`): *The Greenhouse Signal* (Photosynthesis), *The Wilting Leaf Cells* (Osmosis), *The Double Circulation Loop* (Heart & Blood Circulation), *The Mystery Pea Cross* (Mendelian Genetics)
-- **Reasoning-first learning loop**
-  - Observe → Question → Hypothesize → Experiment → Analyze → Reward → Observe
-  - Prediction and justification are captured before the decisive run
-  - Run history, evidence comparison, hint ladders and unlimited retries
-- **Deterministic evaluation**
-  - Pure TypeScript rubric with criterion-level scores and constructive feedback
-  - XP and badges reward reasoning, evidence use and persistence
-  - No speed bonus; hints and retries never reduce XP
-- **Accessible 2D lab**
-  - Interactive SVG apparatus with keyboard-operable hotspots and sliders
-  - Reduced-motion-aware animations and visible focus styles
-  - WebGL capability detection with an honest 2D fallback chip; no 3D dependency is loaded
-- **Student and teacher demo flows**
-  - Student home, mission catalogue, briefing, lab, results and progress
-  - Teacher workspace, class detail, misconception analytics and CSV report export
-- **PWA foundations**
-  - Web manifest, generated 192/512 icons, offline page and offline indicator
-  - Production-only service worker with a strict public-cache allowlist
-  - Private student, teacher, lab, results and API routes are never cached
-- **First-timer tutorial**
-  - Guided six-step introduction at `/tutorial`
-  - One-time banner on the student home and a small interactive Ohm's Law practice run
-- **Local demo persistence**
-  - Attempts, XP and badges persist in `localStorage` under `lablegends.demo.v1`
-  - No backend credentials, real accounts or personal student data are required for demo mode
-- **Supabase foundation and Auth**
-  - Postgres schema, RLS policies, column-level write grants and seeded catalog in the linked project
-  - Generated TypeScript database types, browser/server clients and Next.js `src/proxy.ts` session refresh
-   - Supabase Auth screens at `/login`, `/sign-up`, `/recover`, `/auth/confirm` and `/auth/auth-code-error`
-   - Session-aware redirects for protected routes; demo mode remains the default unless `NEXT_PUBLIC_DEMO_MODE=false` is set with valid Supabase env
-   - Server-authoritative rewards: an authenticated `POST /api/rewards/grant` route calls the hardened `grant_attempt_rewards` RPC, which recomputes XP from stored data, grants it once per attempt and accepts no client-supplied XP, score or user ID
+*Observe → Question → Hypothesize → Experiment → Analyze → Reward → Observe*
+
+</div>
+
+> **Early demo (read this first):** This repo is a working MVP demo, **not** a validated educational intervention. LabLegends is not certified, scientifically validated, patent-approved, or proven to improve scores. Biology missions are **conceptual and pending subject review**. All users and data are **synthetic**.
+
+## ✨ Highlights
+
+- **12 playable missions** across Physics, Chemistry, and Biology (4 each). Biology is labeled **`pending-subject-review`**.
+- **Reasoning-first loop:** predict → justify → experiment → compare evidence → get feedback. Unlimited retries, no speed bonus.
+- **Deterministic scoring:** pure TypeScript rubric + XP/badges in `src/domain/**` (no LLM scoring).
+- **Accessible 2D lab:** interactive SVG, keyboard hotspots/sliders, reduced-motion support, honest WebGL fallback.
+- **Student + teacher demo flows:** missions, lab, results, progress, class views, CSV export.
+- **PWA-ready:** manifest, icons, offline page, strict public cache allowlist (private routes never cached).
+- **Supabase-ready:** schema + RLS + Auth + session-aware routing; demo mode is the default.
+- **Server-authoritative rewards (new):** authenticated `POST /api/rewards/grant` calls a hardened `grant_attempt_rewards` RPC (idempotent, no client-supplied XP/score/user ID).
 
 ## Current status
 
