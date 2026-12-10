@@ -1,45 +1,45 @@
-# LabLegends
+<div align="center">
 
-LabLegends is a browser-first, gamified virtual science laboratory where students investigate mystery missions in Physics, Chemistry and Biology. Learners manipulate experiment variables, record predictions and evidence, and receive transparent, rule-based feedback on the quality of their scientific reasoning.
+# 🧪 LabLegends
 
-> **Early demo:** This repository contains a working MVP demo, not a validated educational intervention. LabLegends is not certified, scientifically validated, patent-approved, or proven to improve scores. The biology model is conceptual and pending subject review. All users and data are synthetic.
+**A browser-first, gamified virtual science lab where students solve mystery missions through the scientific method.**
 
-## Features
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-lablegends.samevibe.in-0ea5e9?style=for-the-badge)](https://lablegends.samevibe.in)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tests](https://img.shields.io/badge/Tests-22%20files%20%7C%20191%20passed-22c55e?style=for-the-badge)](#verification)
+[![License](https://img.shields.io/badge/License-Proprietary-red?style=for-the-badge)](LICENSE)
 
-- **Twelve playable missions (4 Physics, 4 Chemistry, 4 Biology)**
-  - Physics: *The Satellite That Went Dark* (Ohm's Law), *The Runaway Track Trolley* (Newton's Second Law), *The Parabolic Beacon* (Projectile Motion), *The Misaligned Periscope* (Reflection of Light)
-  - Chemistry: *The Mystery of the Concentration* (Dilution), *The Equivalence Signal* (Acid-Base Titration), *The Sluggish Reactor* (Reaction Rate), *The Copper Plating Cell* (Electrolysis)
-  - Biology (`pending-subject-review`): *The Greenhouse Signal* (Photosynthesis), *The Wilting Leaf Cells* (Osmosis), *The Double Circulation Loop* (Heart & Blood Circulation), *The Mystery Pea Cross* (Mendelian Genetics)
-- **Reasoning-first learning loop**
-  - Observe → Question → Hypothesize → Experiment → Analyze → Reward → Observe
-  - Prediction and justification are captured before the decisive run
-  - Run history, evidence comparison, hint ladders and unlimited retries
-- **Deterministic evaluation**
-  - Pure TypeScript rubric with criterion-level scores and constructive feedback
-  - XP and badges reward reasoning, evidence use and persistence
-  - No speed bonus; hints and retries never reduce XP
-- **Accessible 2D lab**
-  - Interactive SVG apparatus with keyboard-operable hotspots and sliders
-  - Reduced-motion-aware animations and visible focus styles
-  - WebGL capability detection with an honest 2D fallback chip; no 3D dependency is loaded
-- **Student and teacher demo flows**
-  - Student home, mission catalogue, briefing, lab, results and progress
-  - Teacher workspace, class detail, misconception analytics and CSV report export
-- **PWA foundations**
-  - Web manifest, generated 192/512 icons, offline page and offline indicator
-  - Production-only service worker with a strict public-cache allowlist
-  - Private student, teacher, lab, results and API routes are never cached
-- **First-timer tutorial**
-  - Guided six-step introduction at `/tutorial`
-  - One-time banner on the student home and a small interactive Ohm's Law practice run
-- **Local demo persistence**
-  - Attempts, XP and badges persist in `localStorage` under `lablegends.demo.v1`
-  - No backend credentials, real accounts or personal student data are required for demo mode
-- **Supabase foundation and Auth**
-  - Postgres schema, RLS policies, column-level write grants and seeded catalog in the linked project
-  - Generated TypeScript database types, browser/server clients and Next.js `src/proxy.ts` session refresh
-  - Supabase Auth screens at `/login`, `/sign-up`, `/recover`, `/auth/confirm` and `/auth/auth-code-error`
-  - Session-aware redirects for protected routes; demo mode remains the default unless `NEXT_PUBLIC_DEMO_MODE=false` is set with valid Supabase env
+*Observe → Question → Hypothesize → Experiment → Analyze → Reward → Observe*
+
+</div>
+
+> **Early demo (read this first):** This repo is a working MVP demo, **not** a validated educational intervention. LabLegends is not certified, scientifically validated, patent-approved, or proven to improve scores. Biology missions are **conceptual and pending subject review**. All users and data are **synthetic**.
+
+## ✨ Highlights
+
+- **12 playable missions** across Physics, Chemistry, and Biology (4 each). Biology is labeled **`pending-subject-review`**.
+- **Reasoning-first loop:** predict → justify → experiment → compare evidence → get feedback. Unlimited retries, no speed bonus.
+- **Deterministic scoring:** pure TypeScript rubric + XP/badges in `src/domain/**` (no LLM scoring).
+- **Accessible 2D lab:** interactive SVG, keyboard hotspots/sliders, reduced-motion support, honest WebGL fallback.
+- **Student + teacher demo flows:** missions, lab, results, progress, class views, CSV export.
+- **PWA-ready:** manifest, icons, offline page, strict public cache allowlist (private routes never cached).
+- **Supabase-ready:** schema + RLS + Auth + session-aware routing; demo mode is the default.
+- **Server-authoritative rewards (new):** authenticated `POST /api/rewards/grant` calls a hardened `grant_attempt_rewards` RPC (idempotent, no client-supplied XP/score/user ID).
+
+## 🖼️ App preview
+
+<p align="center">
+  <a href="https://lablegends.samevibe.in">
+    <img src="public/icons/icon-512.png" alt="LabLegends app icon" width="160" />
+  </a>
+</p>
+
+<p align="center">
+  <strong>Try it live:</strong> <a href="https://lablegends.samevibe.in">lablegends.samevibe.in</a>
+</p>
+
+> Want screenshots in the repo? Add images under `public/screenshots/` (e.g. landing, lab, results) and reference them here — contributions welcome.
 
 ## Current status
 
@@ -53,8 +53,8 @@ LabLegends is a browser-first, gamified virtual science laboratory where student
 | Supabase Postgres schema, RLS and catalog seed | Implemented foundation |
 | Supabase Auth and session-aware routing | Implemented; demo mode remains default |
 | Supabase email templates and redirect URL allowlist | Must be configured before production auth |
-| Server-authoritative scoring and immutable XP ledger | Append-only ledger schema and RLS added; grant RPC pending |
-| Runtime Zod validation for mission definitions | Not implemented; demo login, Supabase env and auth forms are validated |
+| Server-authoritative reward grant | Idempotent `grant_attempt_rewards` RPC + authenticated `POST /api/rewards/grant` implemented; UI persistence cutover and server-side evaluator still pending |
+| Runtime Zod validation for mission definitions | Mission definitions not runtime-validated; demo login, Supabase env, auth forms and reward grant requests are validated |
 | Playwright E2E and formal accessibility audit | Not implemented |
 | Subject-expert review and pilot instrumentation | Not implemented |
 
@@ -198,24 +198,24 @@ tests/unit/            Vitest unit tests
 
 ## Verification
 
-Last verified 2026-11-30:
+Last verified 2026-12-03:
 
 ```text
 npm run lint        clean
 npm run typecheck   clean
-npm run test        20 files, 163 tests passed
+npm run test        22 files, 191 tests passed
 npm run verify      clean
-npm run build       successful; 17 routes generated
+npm run build       successful; 17 static pages generated; /api/rewards/grant dynamic
 ```
 
-Demo-mode production smoke tests returned HTTP 200 for `/`, `/login`, `/sign-up`, `/recover`, `/auth/auth-code-error`, `/student`, `/teacher`, `/missions`, `/tutorial`, `/offline`, `/manifest.webmanifest` and `/sw.js`. A Supabase-mode redirect smoke test returned 307 from `/teacher` and `/student` to `/login?next=…`; `/login` returned 200. Supabase migrations were applied to the linked project; the seeded catalog has 3 missions and 5 badges. The deployed test environment is available at `https://lablegends-opencode.vercel.app` with Vercel Authentication enabled. Supabase email templates and the redirect URL allowlist still need configuration; the Auth/persistence cutover is not complete. Browser install prompt, Playwright E2E, formal accessibility audit and low-end device performance pass are not yet verified.
+Demo-mode production smoke tests returned HTTP 200 for 14 routes: `/`, `/login`, `/sign-up`, `/recover`, `/auth/auth-code-error`, `/student`, `/teacher`, `/missions`, `/tutorial`, `/offline`, `/manifest.webmanifest`, `/sw.js`, `/missions/satellite-went-dark` and `/lab/satellite-went-dark`. An unauthenticated `POST /api/rewards/grant` returned 401 with a safe error body. A Supabase-mode redirect smoke test returned 307 from `/teacher` and `/student` to `/login?next=…`; `/login` returned 200. The reward-grant migration was applied to the linked project as version `20261129150138`; the seeded catalog has 3 missions and 5 badges. The deployed test environment is available at `https://lablegends-opencode.vercel.app` with Vercel Authentication enabled. Supabase email templates and the redirect URL allowlist still need configuration; the UI persistence cutover and server-side evaluator are not complete. Browser install prompt, Playwright E2E, formal accessibility audit and low-end device performance pass are not yet verified.
 
 ## Security and privacy
 
 - Demo users, classes and attempts are synthetic; no real student information is used.
 - No inventor personal or contact details are included in code, seeds or documentation.
 - Secrets are not placed in client code; `.env.example` contains placeholders only. Only the Supabase publishable key is intended for browser use.
-- Supabase RLS and column-level write grants are enabled on the implemented schema. Auth screens and session-aware routing are implemented, but Supabase email templates and the redirect URL allowlist must be configured, and server-side reward grants are still pending.
+- Supabase RLS and column-level write grants are enabled on the implemented schema. Auth screens and session-aware routing are implemented. Server-side reward grants are implemented through the authenticated `grant_attempt_rewards` RPC (`POST /api/rewards/grant`), but Supabase email templates and the redirect URL allowlist must be configured and the UI persistence cutover remains pending.
 - Authorization roles come from server-controlled `app_metadata` and persisted profiles; user-editable `user_metadata.role` is ignored and students are redirected away from teacher routes.
 - Private routes are excluded from the service-worker cache. Responses carrying refreshed auth cookies use private no-store cache headers.
 - Real student use would require a completed persistence/authorization cutover, automated RLS tests, rate limiting, privacy notice, guardian/school consent and institutional review. This demo does not claim legal compliance.
@@ -234,7 +234,23 @@ Please open an issue for larger changes or scope decisions, especially anything 
 
 ## API reference
 
-Not applicable yet. The current demo has no public API; all persistence is local and all evaluation runs in deterministic client-side domain modules.
+Demo mode still runs entirely client-side. One authenticated server endpoint is implemented for Supabase mode.
+
+### POST /api/rewards/grant
+
+Grant the server-computed XP and badges for a completed attempt the caller owns. XP, badges and identity are derived server-side; the body carries only the attempt id.
+
+**Request:**
+```json
+{ "attempt_id": "11111111-1111-4111-8111-111111111111" }
+```
+
+**Response (200):**
+```json
+{ "data": { "xp": 134, "badges": ["mission-solver"], "alreadyGranted": false } }
+```
+
+**Errors:** `400` invalid body, `401` unauthenticated, `403` caller does not own the attempt, `404` attempt/evaluation not found, `409` concurrent grant, `422` attempt not eligible, `500` unexpected. Success and error responses use `Cache-Control: private, no-store` and never echo database details.
 
 ## License
 

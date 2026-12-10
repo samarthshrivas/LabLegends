@@ -29,7 +29,7 @@
 - [x] Retry/hints and in-app mission progression.
 - [ ] Pure mission-state module with transition tests.
 - [x] XP calculation and badge awards in demo store.
-- [ ] Immutable server-side XP ledger and idempotent reward grant (append-only schema exists; grant RPC pending).
+- [x] Immutable server-side XP ledger and idempotent reward grant (`grant_attempt_rewards` RPC + authenticated `POST /api/rewards/grant`; full UI persistence cutover still pending).
 - [ ] Mission unlock/gating to the next mission.
 
 **Exit:** a student can complete the entire Physics mission and see persisted results (or clearly labelled demo persistence). ✅ Demo persistence via `localStorage`.
@@ -57,12 +57,12 @@
 - [x] Supabase project linked; initial schema, RLS, seed and generated TypeScript types added.
 - [x] Supabase Auth screens and session-aware routing (demo mode remains default; Supabase email templates and redirect URL allowlist still require configuration).
 - [x] RLS policies, column-level write grants and append-only XP ledger schema.
-- [ ] Server-side reward calculation and idempotent grant RPC.
+- [x] Server-side reward calculation and idempotent grant RPC (authenticated `POST /api/rewards/grant`; full UI persistence cutover and server-side evaluator still pending).
 - [x] PWA manifest, icons and app-shell offline support (production service worker, strict public cache allowlist; browser install prompt not yet verified).
 - [x] Offline indicator and cached-content page.
 - [ ] Background sync/retry queue for authenticated actions.
 - [x] WebGL capability detection and 2D fallback status chip.
-- [ ] Runtime input validation with Zod or equivalent (demo login, Supabase env, auth mode and auth forms validated; mission definitions pending).
+- [ ] Runtime input validation with Zod or equivalent (demo login, Supabase env, auth mode, auth forms and reward grant requests validated; mission definitions pending).
 
 **Exit:** deployed test environment with documented setup and security review checklist.
 
@@ -83,9 +83,15 @@ Update `STATUS.md` after each implementation session. Do not mark a phase comple
 
 ## Verification record — 2026-12-03
 - UI/UX, color-system (Carbon Slate dark & Daylight Lab Paper light OKLCH tokens), layout, and 12-stage 2D SVG upgrade executed (demo mode; `src/domain/**` and Supabase logic preserved).
-- `npm run verify` — clean (`eslint`, `tsc --noEmit`, 20 test files / 163 tests passed).
-- `npm run build` — successful (17/17 static routes generated across 20 app routes).
+- `npm run lint` — clean.
+- `npm run typecheck` — clean.
+- `npm run test` — 22 files, 191 tests passed (28 new tests in `tests/unit/grant-response.test.ts` and `tests/unit/grant-route.test.ts`).
+- `npm run verify` — clean.
+- `npm run build` — successful; 17 static pages generated; `/api/rewards/grant` is dynamic.
 - Live Chrome DevTools verification — PASS across Desktop (`1440×900`, Dark & Light modes), Mobile (`390×844`), `/`, `/login`, `/student`, `/missions`, `/progress`, `/results/*`, `/tutorial`, `/teacher`, `/teacher/class/class-9b`, `/teacher/reports`, and all 12 `/lab/*` stages (including the redesigned editorial `/` Hero Exhibit + `Optics bench`, `Titration curve`, `Greenhouse signal`, and the `/lab/copper-electroplating-cell` ion-lane fix) with zero console errors/warnings and zero horizontal overflow.
+- Production smoke test — 14 demo-mode routes returned HTTP 200: `/`, `/login`, `/sign-up`, `/recover`, `/auth/auth-code-error`, `/student`, `/teacher`, `/missions`, `/tutorial`, `/offline`, `/manifest.webmanifest`, `/sw.js`, `/missions/satellite-went-dark`, `/lab/satellite-went-dark`.
+- Supabase — `grant_attempt_rewards` migration applied to the linked project as version `20261129150138`; `evaluations.total` and `mastery_threshold` widened to `numeric(5,2)`; unauthenticated `POST /api/rewards/grant` returned 401 with a safe error body.
+- Remaining — UI persistence cutover, a server-side evaluator writing `evaluations` rows, class-join RPC, rate limiting, automated RLS tests and trial/pilot validation are still pending; Biology remains pending subject review.
 
 ## Verification record — 2026-11-30
 - `npm run lint` — clean.

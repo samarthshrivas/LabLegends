@@ -51,6 +51,16 @@ Proposed MVP XP formula:
 - Recompute and grant rewards server-side exactly once per qualifying completion.
 - Maintain an immutable XP ledger.
 
+### Server-authoritative grant
+
+In Supabase mode, `public.grant_attempt_rewards(p_attempt_id uuid)` recomputes XP from stored server data and grants it at most once per attempt:
+
+- Identity comes from `auth.uid()`; XP, score and badges are never accepted from the client.
+- Requires a completed attempt with an owner match, a published + reviewed mission and a stored evaluation.
+- Uses the same rules as the pure domain module: `factor = round(0.25 + 0.75 · clamp(total, 0, 100) / 100, 3)`, `reasoningXp = round(baseXp · factor)`, plus a persistence bonus capped at 20 (runs bonus 8, evidence bonus 6). No speed term exists.
+- Idempotent: `xp_ledger` has a unique partial index on `attempt_id`; repeated calls return the original `{ xp, badges, alreadyGranted }`.
+- Exposed only through the authenticated `POST /api/rewards/grant` route; demo mode keeps running the same pure functions in the browser.
+
 Example badge criteria:
 - Careful Observer: records observations in at least three runs.
 - Variable Controller: performs a fair test by changing one variable while holding another constant.
@@ -59,9 +69,10 @@ Example badge criteria:
 
 Make exact thresholds configurable and test anti-farming/idempotency.
 
-## Implementation status — 2026-11-27
+## Implementation status — 2026-12-03
 - [x] Deterministic rubric evaluator with criterion scores, strengths, next steps and mastery threshold.
 - [x] XP factor, capped persistence bonus, badge evaluation and no speed term in pure domain modules.
 - [x] Hint ladder and retry flow in demo mode; hints never reduce XP and retries are always allowed.
 - [x] Unit tests cover strong reasoning, unsupported guesses, controlled comparisons and no speed term.
-- [ ] Server-authoritative scoring, immutable XP ledger, idempotent reward grants and configurable rubric version snapshots are not implemented yet.
+- [x] Server-authoritative XP and badge grant: `grant_attempt_rewards` recomputes rewards from stored data and is idempotent via the `xp_ledger` attempt index; exposed through authenticated `POST /api/rewards/grant`.
+- [ ] A server-side evaluator that writes `evaluations` rows and configurable rubric version snapshots are not implemented yet; the UI still grants rewards locally in demo mode.
